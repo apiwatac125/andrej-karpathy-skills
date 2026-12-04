@@ -1,0 +1,163 @@
+"""Pipeline หลักของโปรแกรม.
+
+ลำดับ: dictionary (ชื่อคอลัมน์) -> กรอง gram-stain -> dictionary (ค่าเชื้อ/specimen/ward/ผลยา) ->
+ตัด no_growth / surveillance / ไม่มี AST -> รวมกลุ่ม (CoNS) -> join HIS (CAI/HAI) ->
+filter -> dedup -> rollup -> antibiogram.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import pandas as pd
+
+from . import (antibiogram, classify, clean, dedup, dictionary, grouping,
+               his_join, intrinsic, mdr, rollup, suppress)
+
+
+@dataclass
+class Result:
+    long_form: pd.DataFrame
+    matrix: pd.DataFrame
+    totals: dict
+    drug_name: dict
+    steps: dict = field(default_factory=dict)  # log จำนวนแถวแต่ละขั้น
+    mdr: pd.DataFrame | None = None            # สรุป MDR type ต่อเชื้อ
+    date_range: str = ""                       # ช่วงวันที่จริงของข้อมูลที่ใช้
+
+
+def date_range_str(df: pd.DataFrame, col: str = "collect_datetime") -> str:
+    """คืนช่วงวันที่จริงจากข้อมูล เช่น '1 January 2026 – 30 June 2026'."""
+    if col not in df.columns:
+        return ""
+    s = pd.to_datetime(df[col], errors="coerce").dropna()
+    if s.empty:
+        return ""
+    lo, hi = s.min(), s.max()
+    return f"{lo.day} {lo:%B %Y} – {hi.day} {hi:%B %Y}"
+
+
+def prepare(
+    micro_df: pd.DataFrame,
+    settings: dict,
+    micro_dict: dictionary.MicroDictionary | None = None,
+    his_df: pd.DataFrame | None = None,
+    his_dict: dictionary.HospitalDictionary | None = None,
+):
+    """ข้อมูลดิบ -> std (ฟิลด์ของโปรแกรม, จำแนก CAI/HAI แล้ว) ก่อน filter/dedup.
+
+    คืน (std, ab_cols, steps, log) — log = ตารางสำหรับ dictionary_check.xlsx
+    (คอลัมน์ที่พบ/ไม่พบ, ค่าที่ยังไม่มีใน dictionary, คอลัมน์ที่ไม่ได้ใช้).
+    """
+    micro_dict = micro_dict or dictionary.MicroDictionary.load()
+    dayfirst = bool(settings.get("input", {}).get("dayfirst", True))
+    _clean = settings.get("cleaning", {})
+    hai_days = int(settings.get("classification", {}).get("hai_threshold_days", 2))
+    missing_admit_as = settings.get("classification", {}).get("missing_admit_as", "CAI")
+    steps = {"input": len(micro_df)}
+
+    std, ab_cols, log = micro_dict.apply_columns(micro_df, dayfirst=dayfirst)
+
+    # Gram stain/smear: ใช้โค้ดเชื้อ (ค่าที่มี "." / ช่องว่าง) — ชื่อเชื้อมีช่องว่างอยู่แล้ว
+    # จึงใช้กติกาตัวอักษรได้เฉพาะเมื่อ map organism_code ไว้ ไม่งั้นตัดเฉพาะแถวเชื้อว่าง
+    has_code = bool(std["organism_code"].notna().any())
+    std, _ = clean.filter_culture_rows(
+        std,
+        organism_field="organism_code" if has_code else "organism",
+        exclude_substrings=tuple(_clean.get("drop_if_organism_contains", [".", " "])) if has_code else (),
+        drop_blank=_clean.get("drop_if_organism_blank", True),
+    )
+    steps["after_culture_filter"] = len(std)
+
+    std, bad_results = micro_dict.apply_values(std, ab_cols)
+    std = std[std["organism"] != dictionary.NO_GROWTH]
+    steps["after_no_growth_filter"] = len(std)
+
+    excluded = set(_clean.get("exclude_specimen_groups", []))
+    std = std[~std["specimen"].isin(excluded)]
+    steps["after_surveillance_filter"] = len(std)
+
+    std, _ = clean.filter_has_ast(std, ab_cols)
+    steps["after_ast_filter"] = len(std)
+
+    # ค่าที่ยังไม่มีใน dictionary (นับจากแถวที่ใช้วิเคราะห์จริง)
+    log["unmatched_organisms"] = dictionary.unmatched_values(std, "organism")
+    log["unmatched_specimens"] = dictionary.unmatched_values(std, "specimen")
+    log["unmatched_wards"] = dictionary.unmatched_values(std, "ward")
+    log["unmatched_results"] = bad_results
+
+    std = grouping.apply_groups(std, organism_field="organism")
+
+    if his_df is not None:
+        his_dict = his_dict or dictionary.HospitalDictionary.load()
+        his, log["hospital_variables"] = his_dict.apply_columns(his_df, dayfirst=dayfirst)
+        if "an" in his.columns:   # AN ว่าง = ไม่ใช่ admission
+            his = his[his["an"].notna() & (his["an"].astype(str).str.strip() != "")]
+        lookup = his_join.build_admit_lookup(
+            his, "hn", "admit_datetime", admit_format=None,
+            discharge_col="discharge_datetime" if "discharge_datetime" in his.columns else None)
+        std = his_join.attach_admit(std.drop(columns=["admit_datetime"]), lookup)
+        steps["admit_matched"] = int(std["admit_datetime"].notna().sum())
+
+    std = classify.classify_infection_origin(std, hai_threshold_days=hai_days,
+                                             missing_admit_as=missing_admit_as)
+    log["steps"] = pd.DataFrame(list(steps.items()), columns=["step", "rows"])
+    return std, ab_cols, steps, log
+
+
+def finalize(
+    std: pd.DataFrame,
+    ab_cols: list[str],
+    conditions: dict,
+    specimens: list | None = None,
+    wards: list | None = None,
+    origins: list | None = None,
+    show_unreportable: bool = False,
+    steps: dict | None = None,
+) -> Result:
+    """filter -> dedup -> rollup -> antibiogram."""
+    min_iso = int(conditions.get("reporting", {}).get("min_isolates", 30))
+    do_dedup = bool(conditions.get("deduplication", {}).get("enabled", True))
+    scope = conditions.get("deduplication", {}).get("scope", ["hn", "organism"])
+    steps = dict(steps or {})
+
+    work = std
+    if specimens is not None:
+        work = work[work["specimen"].isin(specimens)]
+    if wards is not None:
+        work = work[work["ward"].isin(wards)]
+    if origins is not None:
+        work = work[work["infection_origin"].isin(origins)]
+    work = work.copy()
+    steps["after_filter"] = len(work)
+
+    if do_dedup:
+        work = dedup.first_isolate_per_patient(work, scope=scope)
+    steps["after_dedup"] = len(work)
+
+    work = rollup.apply_rollup(work, min_iso, organism_field="organism",
+                               keep_groups=set(grouping.load_groups().values()))
+
+    drug_name = {ab: ab for ab in ab_cols}   # คอลัมน์ผลยาเป็นชื่อมาตรฐานแล้ว (dictionary)
+    long_form = antibiogram.compute_antibiogram(
+        work, ab_cols, conditions, organism_field="report_organism",
+        intrinsic=intrinsic.load_intrinsic(), suppress=suppress.load_suppress(),
+        drug_name=drug_name,
+    )
+    matrix = antibiogram.to_matrix(long_form, show_unreportable=show_unreportable)
+    totals = work["report_organism"].value_counts().to_dict()
+
+    # จำแนก MDR type ต่อ isolate แล้วสรุปต่อเชื้อ
+    work_mdr = mdr.classify_mdr(work, drug_name, conditions, organism_field="organism")
+    mdr_df = mdr.mdr_summary(work_mdr, report_field="report_organism")
+
+    return Result(long_form, matrix, totals, drug_name, steps, mdr=mdr_df,
+                  date_range=date_range_str(work))
+
+
+def run(micro_df, settings, micro_dict=None, his_df=None, his_dict=None,
+        specimens=None, wards=None, origins=None, show_unreportable=False) -> Result:
+    """prepare + finalize รวบเดียว."""
+    std, ab_cols, steps, _ = prepare(micro_df, settings, micro_dict, his_df, his_dict)
+    return finalize(std, ab_cols, settings, specimens, wards, origins,
+                    show_unreportable, steps)

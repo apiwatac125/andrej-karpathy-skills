@@ -1,0 +1,44 @@
+standard_name,class,order
+Penicillin,Penicillins,1
+Ampicillin,Penicillins,2
+Oxacillin,Penicillins,3
+Cefazolin,Cephalosporins,4
+Cefuroxime,Cephalosporins,5
+Ceftazidime,Cephalosporins,6
+Ceftriaxone,Cephalosporins,7
+Cefotaxime,Cephalosporins,8
+Cefepime,Cephalosporins,9
+Cefoxitin,Cephalosporins,10
+Amoxicillin/Cla,β-lactam/β-lactamase inhibitor,11
+Ampicillin/Sulb,β-lactam/β-lactamase inhibitor,12
+Piperacil/Tazob,β-lactam/β-lactamase inhibitor,13
+Cefoperazone/Su,β-lactam/β-lactamase inhibitor,14
+Ceftazidime/avi,β-lactam/β-lactamase inhibitor,15
+Ceftolozane/Taz,β-lactam/β-lactamase inhibitor,16
+Aztreonam,Monobactams,17
+Ertapenem,Carbapenems,18
+Meropenem,Carbapenems,19
+Imipenem,Carbapenems,20
+Doripenem,Carbapenems,21
+Gentamicin,Aminoglycosides,22
+Amikacin,Aminoglycosides,23
+Netilmicin,Aminoglycosides,24
+Tetracycline,Tetracyclines,25
+Doxycycline,Tetracyclines,26
+Minocycline,Tetracyclines,27
+Tigecycline,Tetracyclines,28
+Ciprofloxacin,Fluoroquinolones,29
+Levofloxacin,Fluoroquinolones,30
+Norfloxacin,Fluoroquinolones,31
+Chloramphenicol,Chloramphenicol,32
+Erythromycin,Macrolides,33
+Clindamycin,Lincosamides,34
+Trimetho/Sulfa.,Trimetho/Sulfa.,35
+Nitrofurantoin,Urinary agents,36
+Fosfomycin,Urinary agents,37
+Colistin,Polymyxins,38
+Vancomycin,Glycopeptides,39
+Teicoplanin,Glycopeptides,40
+Linezolid,Oxazolidinones,41
+Daptomycin,Lipopeptides,42
+Rifampicin,Rifamycins,43

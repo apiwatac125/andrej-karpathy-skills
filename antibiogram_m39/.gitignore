@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+# ข้อมูลผู้ป่วย / ผลลัพธ์ — ห้าม commit
+data/*
+!data/README.md
+output/
+*.xlsx
+*.xls
+*.csv
+*.dbf
+!dictionaries/*.xlsx
+!reference/*.csv

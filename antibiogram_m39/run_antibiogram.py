@@ -1,0 +1,137 @@
+"""รัน Antibiogram (CLSI M39) — ใช้ dictionary แบบ AMASS แปลงชื่อคอลัมน์/ค่าในไฟล์.
+
+แบบ AMASS: วางไฟล์ไว้ในโฟลเดอร์ data/ แล้วรันโดยไม่ต้องใส่ argument
+    data/microbiology_data.xlsx        (หรือ .xls / .csv / .dbf) — line-list แลป (ต้องมี)
+    data/hospital_admission_data.xlsx  (หรือ .xls / .csv)       — วัน admit (ไม่บังคับ, ใช้แยก CAI/HAI)
+
+ตัวอย่าง:
+  python run_antibiogram.py --check                 # ตรวจ dictionary อย่างเดียว
+  python run_antibiogram.py                         # ออก output/antibiogram.xlsx
+  python run_antibiogram.py --split --by specimen   # + CAI/HAI + แยกตามกลุ่มสิ่งส่งตรวจ
+  python run_antibiogram.py --micro ATB2025.xlsx --his QR1020.xls --paired --as-of 2025-12-31
+
+ทุกครั้งที่รันจะเขียน output/dictionary_check.xlsx (คอลัมน์ที่พบ/ไม่พบ + ค่าที่ยังไม่มีใน dictionary)
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+import time
+from pathlib import Path
+
+import pandas as pd
+
+from m39 import dictionary, export, loader, pipeline
+from m39.settings import load_settings
+
+HERE = Path(__file__).resolve().parent
+EXTS = (".xlsx", ".xls", ".csv", ".dbf")
+
+
+def find_data(name: str) -> Path | None:
+    for ext in EXTS:
+        p = HERE / "data" / f"{name}{ext}"
+        if p.exists():
+            return p
+    return None
+
+
+def read(path: Path, settings: dict) -> pd.DataFrame:
+    if path.suffix.lower() == ".dbf":
+        return loader.read_dbf(str(path), encoding=settings.get("input", {}).get("dbf_encoding", "cp874"))
+    return loader.read_table(str(path))
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Antibiogram (CLSI M39) — AMASS-style dictionary")
+    ap.add_argument("--micro", help="ไฟล์ line-list แลป (ปริยาย data/microbiology_data.*)")
+    ap.add_argument("--his", help="ไฟล์ hospital admission (ปริยาย data/hospital_admission_data.* ถ้ามี)")
+    ap.add_argument("--micro-dict", default=str(dictionary.MICRO_PATH))
+    ap.add_argument("--his-dict", default=str(dictionary.HOSPITAL_PATH))
+    ap.add_argument("--out", default=str(HERE / "output"))
+    ap.add_argument("--check", action="store_true", help="ตรวจ dictionary อย่างเดียว ไม่คำนวณ")
+    ap.add_argument("--split", action="store_true", help="เพิ่ม sheet CAI / HAI")
+    ap.add_argument("--by", choices=["specimen", "ward"], help="เพิ่ม sheet แยกตามกลุ่ม specimen หรือ ward")
+    ap.add_argument("--paired", action="store_true",
+                    help="ออกตารางคู่ รายปี + rolling (ย้อนหลัง N เดือน) + แผ่นเทียบ Δ")
+    ap.add_argument("--rolling-months", type=int, default=12)
+    ap.add_argument("--as-of", default=None, help="วันปลายหน้าต่าง rolling (ปริยาย = วันล่าสุดในข้อมูล)")
+    args = ap.parse_args()
+
+    settings = load_settings()
+    micro_path = Path(args.micro) if args.micro else find_data("microbiology_data")
+    if micro_path is None or not micro_path.exists():
+        print("[!] ไม่พบไฟล์แลป — วางไฟล์ไว้ที่ data/microbiology_data.xlsx (หรือ .csv/.dbf) "
+              "หรือระบุ --micro", file=sys.stderr)
+        return 1
+    his_path = Path(args.his) if args.his else find_data("hospital_admission_data")
+    out_dir = Path(args.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    t0 = time.time()
+    micro = read(micro_path, settings)
+    his = read(his_path, settings) if his_path else None
+    print(f"อ่าน {micro_path.name}: {len(micro):,} แถว"
+          + (f" · {his_path.name}: {len(his):,} แถว" if his is not None else "")
+          + f"  ({time.time() - t0:.1f}s)")
+
+    try:
+        std, ab_cols, steps, log = pipeline.prepare(
+            micro, settings,
+            micro_dict=dictionary.MicroDictionary.load(Path(args.micro_dict)),
+            his_df=his,
+            his_dict=dictionary.HospitalDictionary.load(Path(args.his_dict)) if his is not None else None)
+    except dictionary.DictionaryError as e:
+        print(f"[!] {e}", file=sys.stderr)
+        return 1
+
+    check_path = out_dir / "dictionary_check.xlsx"
+    check_path.write_bytes(export.to_check_excel(log))
+    print(f"ขั้นตอน: {steps}")
+    print(f"ยาที่พบ {len(ab_cols)} ตัว: {', '.join(ab_cols)}")
+    for name in ("unmatched_organisms", "unmatched_specimens", "unmatched_wards", "unmatched_results"):
+        n = len(log[name])
+        if n:
+            print(f"  ⚠ {name}: {n} ค่ายังไม่มีใน dictionary")
+    print(f"-> {check_path}")
+    if args.check:
+        return 0
+
+    has_origin = his is not None or std["admit_datetime"].notna().any()
+    scopes = [("ALL", "All specimen & ward", dict(origins=["CAI", "HAI"]))]
+    if args.split and has_origin:
+        scopes += [("CAI", "All specimen & ward - CAI", dict(origins=["CAI"])),
+                   ("HAI", "All specimen & ward - HAI", dict(origins=["HAI"]))]
+    if args.by:
+        field = "specimen" if args.by == "specimen" else "ward"
+        for value in std[field].dropna().value_counts().index:
+            kw = {"specimens" if field == "specimen" else "wards": [value], "origins": ["CAI", "HAI"]}
+            scopes.append((str(value), f"{field.capitalize()}: {value}", kw))
+
+    if args.paired:
+        from m39 import rolling
+        for name, label, kw in scopes:
+            ann = rolling.annual(std, ab_cols, settings, **kw)
+            rol = rolling.rolling(std, ab_cols, settings, end=args.as_of,
+                                  months=args.rolling_months, **kw)
+            fp = out_dir / f"antibiogram_paired_{name.replace('/', '-')}.xlsx"
+            fp.write_bytes(export.to_paired_excel(ann, rol, scope=label))
+            print(f"[{name}] {ann.window['label']} · {rol.window['label']} -> {fp}")
+        return 0
+
+    sections = []
+    for name, label, kw in scopes:
+        res = pipeline.finalize(std, ab_cols, settings, steps=steps, **kw)
+        min_iso = int(settings.get("reporting", {}).get("min_isolates", 30))
+        n_rep = sum(1 for n in res.totals.values() if n >= min_iso)
+        print(f"[{name}] isolate หลัง dedup={res.steps.get('after_dedup')} · เชื้อที่ N>={min_iso}: {n_rep}")
+        sections.append((name.replace("/", "-"), res, label))
+    fp = out_dir / "antibiogram.xlsx"
+    fp.write_bytes(export.to_publish_workbook(sections))
+    print(f"-> {fp}  ({time.time() - t0:.1f}s)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,102 @@
+# Antibiogram M39 — dictionary แบบ AMASS
+
+โปรแกรมสร้าง cumulative antibiogram ตาม **CLSI M39** (clone จาก `../antibiogram/`)
+ที่อ่านข้อมูลดิบจาก **ระบบแลปใดก็ได้** โดยแปลงชื่อคอลัมน์และค่าในไฟล์ผ่าน
+**ไฟล์ dictionary (Excel) แบบเดียวกับ AMASS**: ไม่ต้องแก้โค้ด แก้แค่ dictionary
+
+> สถานะ: ยังไม่มีข้อมูลดิบชุดใหม่ — ทดสอบด้วยข้อมูลสังเคราะห์ (`tests/synthetic.py`)
+> dictionary ที่แนบมาตั้งค่าไว้ตามไฟล์ MLAB (ATB<ปี>.xlsx) + HIS QR-10-020 ของเลิดสิน
+
+## ใช้งาน (แบบ AMASS)
+1. วางไฟล์ใน `data/` : `microbiology_data.xlsx` (จำเป็น) และ `hospital_admission_data.xlsx` (ถ้ามี, ใช้แยก CAI/HAI)
+   รองรับ `.xlsx/.xls/.csv/.dbf`
+2. ดับเบิลคลิก `run_antibiogram.bat` (หรือ `python run_antibiogram.py --split --by specimen`)
+3. เปิดผลใน `output/`
+   - `antibiogram.xlsx` — ตาราง %S รูปแบบ publish (sheet ALL / CAI / HAI / ราย specimen) + MDR + Details
+   - `dictionary_check.xlsx` — log ตรวจ dictionary (คล้าย logfile ของ AMASS)
+
+```bash
+python run_antibiogram.py --check                      # ตรวจ dictionary อย่างเดียว
+python run_antibiogram.py --split --by ward            # CAI/HAI + แยกตามกลุ่ม ward
+python run_antibiogram.py --micro ATB2025.xlsx --his QR1020.xls --paired --as-of 2025-12-31
+                                                       # ตารางคู่ รายปี + rolling 12 เดือน + Δ
+```
+
+## Dictionary (โฟลเดอร์ `dictionaries/`)
+ทุก sheet: **คอลัมน์ A (เทา) = ชื่อที่โปรแกรมใช้ ห้ามแก้** · **คอลัมน์ B (เหลือง) = ชื่อในไฟล์ของคุณ**
+- ค่าเดียวมีหลายชื่อในไฟล์ -> เพิ่มแถว (คอลัมน์ A ซ้ำค่าเดิม)
+- คอลัมน์ B ว่าง = ไม่มีในข้อมูล · จับคู่ไม่สนตัวพิมพ์เล็ก-ใหญ่/ช่องว่างซ้ำ
+
+`dictionary_for_microbiology_data.xlsx`
+
+| sheet | แปลงอะไร | ตัวอย่าง (A ← B) |
+|---|---|---|
+| `variables` | ชื่อคอลัมน์ | `hospital_number` ← `HN`, `specimen_collection_date` ← `SPCDATE`, `organismname` ← `CORGANISM` |
+| `antibiotics` | คอลัมน์ผลยา | `Meropenem` ← `MEM` |
+| `organisms` | ค่าชื่อ/โค้ดเชื้อ | `Klebsiella pneumoniae` ← `KLBP1M`; `no_growth` ← `No growth` (ตัดทิ้ง) |
+| `specimens` | ค่าสิ่งส่งตรวจ -> กลุ่ม | `Blood` ← `Hemoculture-Blood`; `Surveillance (screening)` ← `Rectal swab` (ตัดทิ้ง) |
+| `wards` | ค่า ward -> กลุ่ม | `ICU` ← (ยังว่าง — กรอกเมื่อได้ข้อมูล) |
+| `sir_values` | ค่าผลยา -> S / I / R / NT | `R` ← `N` (MLAB), `S` ← `$` |
+
+ตัวแปรที่จำเป็น: `hospital_number`, `specimen_collection_date`, `organismname`
+(ที่เหลือไม่บังคับ: `specimen_type`, `organism_code`, `ward`, `date_of_admission`)
+
+`dictionary_for_hospital_admission_data.xlsx` (sheet `variables`):
+`hospital_number`, `date_of_admission` (จำเป็น), `admission_number`, `date_of_discharge`
+
+### เมื่อได้ข้อมูลดิบชุดใหม่
+1. วางไฟล์ใน `data/` แล้วรัน `python run_antibiogram.py --check`
+2. ถ้าขาดคอลัมน์จำเป็น โปรแกรมจะบอกว่าตัวไหน -> แก้ sheet `variables`
+3. เปิด `output/dictionary_check.xlsx`:
+   `unused_columns` (คอลัมน์ผลยาที่ยังไม่ map) -> เพิ่มใน `antibiotics` ·
+   `unmatched_organisms/specimens/wards/results` -> เพิ่มแถวใน sheet ที่ตรงกัน
+4. รันซ้ำจนรายการ unmatched ว่าง (หรือเหลือแต่ที่ตั้งใจไม่ map) แล้วรันจริง
+
+## กติกา CLSI M39 ที่โปรแกรมทำ
+| กติกา | ตั้งค่าที่ |
+|---|---|
+| ตัดแถวที่ไม่ใช่เชื้อเพาะ (Gram stain/smear: โค้ดเชื้อมี `.`/ช่องว่าง) และ `no_growth` | `settings.yaml` · `organisms` |
+| ไม่รวม surveillance/screening culture | `settings.yaml: exclude_specimen_groups` · `specimens` |
+| ใช้เฉพาะ isolate ที่มีผล AST | – |
+| first isolate per patient per species (เรียงตามวันส่งตรวจ) | `settings.yaml: deduplication` |
+| รายงาน **%S** เท่านั้น (I/SDD ไม่นับเป็น S) ยกเว้น Colistin คิด %I | `settings.yaml: susceptibility` |
+| เชื้อ < 30 isolate ไม่รายงาน %S และรวมกลุ่ม (genus / Other Enterobacterales) | `settings.yaml: min_isolates` · `reference/taxonomy.csv` |
+| เชื้อดื้อโดยธรรมชาติแสดง "R" · คู่ที่เลิกรายงานเว้นว่าง | `reference/intrinsic_resistance.csv` · `report_suppress.csv` |
+| %S ปัดเป็นจำนวนเต็มแบบครึ่งขึ้น (89.5 -> 90) | – |
+| แยก CAI/HAI: (วันส่งตรวจ − วัน admit) ≥ 2 วัน = HAI | `settings.yaml: classification` |
+
+วันที่: รองรับ วว/ดด/ปปปป, ปี-เดือน-วัน, **ปี พ.ศ.** (แปลงอัตโนมัติ), วันที่จาก Excel/DBF
+
+## โครงสร้าง
+```
+antibiogram_m39/
+├── run_antibiogram.py / .bat   # ตัวรัน (แบบ AMASS อ่านจาก data/)
+├── settings.yaml               # กติกาการวิเคราะห์ (M39)
+├── dictionaries/               # ★ ผู้ใช้แก้ที่นี่ (Excel แบบ AMASS)
+├── reference/                  # ตารางของโปรแกรม: ยา+class, intrinsic R, taxonomy, CoNS
+├── data/                       # ข้อมูลดิบ (ไม่ commit)
+├── m39/                        # โค้ด (clone จาก antibiogram/ab)
+│   ├── dictionary.py           # ★ อ่าน/ใช้ dictionary + เก็บค่าที่ map ไม่ได้
+│   ├── loader.py               # อ่านไฟล์ + แปลงวันที่
+│   ├── pipeline.py             # dictionary -> clean -> dedup -> rollup -> %S
+│   └── ...                     # clean, dedup, classify, his_join, rollup, intrinsic, mdr, rolling, export
+└── tests/                      # pytest หรือ python tests/<ไฟล์>.py
+```
+
+## ต่างจาก `../antibiogram/` อย่างไร
+- **ใช้ dictionary แบบ AMASS แทน** `column_profiles.json` / `mlab_profile.json` / `organisms.csv` / `antibiotics.csv` / `specimens.csv` / ค่า S/I/R ใน `conditions.yaml`
+- คอลัมน์ผลยาเปลี่ยนเป็นชื่อมาตรฐานตั้งแต่ต้น (ยาเดียวมีหลายคอลัมน์ได้ — ใช้ค่าแรกที่ไม่ว่าง)
+- ไม่มี Streamlit / daily ETL / dashboard (เป็นตัวรันแบบ AMASS อย่างเดียว)
+- เพิ่ม: ตัด surveillance, `no_growth`, รองรับวันที่ พ.ศ., log ค่าที่ map ไม่ได้, ยาที่ไม่อยู่ใน reference ไม่หาย (ไปอยู่ class "Other")
+- แก้: กรอง Gram stain ด้วยตัวอักษร `.`/ช่องว่าง ใช้กับ **โค้ดเชื้อ** เท่านั้น
+  (ตัวเดิม fallback ไปใช้กับชื่อเชื้อเมื่อไม่มีโค้ด -> ตัดทุกเชื้อที่ชื่อมีช่องว่าง) · %S ปัดครึ่งขึ้น (เดิม `round()` ปัดครึ่งเข้าหาเลขคู่)
+
+## ข้อจำกัด / ต้องยืนยันเมื่อได้ข้อมูลจริง
+- รองรับไฟล์แบบ **1 แถว = 1 isolate, ยาเป็นคอลัมน์** (แบบ WHONET/MLAB) — ถ้าข้อมูลใหม่เป็น 1 แถว = 1 ยา ต้องเพิ่มขั้น pivot
+- การ join กับไฟล์ admission ใช้ **เฉพาะตัวเลขใน HN** (ถ้ายาว ≥ 10 หลักตัด 2 หลักหน้า — กติกาเดิมของเลิดสิน)
+- dedup ทำภายในขอบเขตที่กรองแล้ว (เช่น sheet Blood = first isolate ของผู้ป่วยในกลุ่ม Blood)
+
+```bash
+pip install -r requirements.txt
+python -m pytest -q tests
+```
