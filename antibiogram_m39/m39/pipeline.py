@@ -1,7 +1,8 @@
 """Pipeline หลักของโปรแกรม.
 
 ลำดับ: dictionary (ชื่อคอลัมน์) -> กรอง gram-stain -> dictionary (ค่าเชื้อ/specimen/ward/ผลยา) ->
-ตัด no_growth / surveillance / ไม่มี AST -> รวมกลุ่ม (CoNS) -> join HIS (CAI/HAI) ->
+ตัด no_growth / exclude / surveillance / ไม่มี AST -> แจ้งเตือนเชื้อ -> รวมกลุ่ม (CoNS) ->
+join HIS (CAI/HAI) ->
 filter -> dedup -> rollup -> antibiogram.
 """
 
@@ -11,7 +12,7 @@ from dataclasses import dataclass, field
 
 import pandas as pd
 
-from . import (antibiogram, classify, clean, dedup, dictionary, grouping,
+from . import (alerts, antibiogram, classify, clean, dedup, dictionary, grouping,
                his_join, intrinsic, mdr, rollup, suppress)
 
 
@@ -73,6 +74,13 @@ def prepare(
     std = std[std["organism"] != dictionary.NO_GROWTH]
     steps["after_no_growth_filter"] = len(std)
 
+    # เชื้อที่ dictionary ตั้งเป็น exclude (เชื้อรา/ยังระบุไม่ได้) -> ตัดออก, สรุปค่าดิบลง log
+    is_excl = std["organism"] == dictionary.EXCLUDE
+    vc = std.loc[is_excl, "organism_raw"].value_counts()
+    log["excluded_organisms"] = pd.DataFrame({"value": vc.index.astype(str), "n_rows": vc.values.astype(int)})
+    std = std[~is_excl]
+    steps["after_exclude_filter"] = len(std)
+
     excluded = set(_clean.get("exclude_specimen_groups", []))
     std = std[~std["specimen"].isin(excluded)]
     steps["after_surveillance_filter"] = len(std)
@@ -85,6 +93,7 @@ def prepare(
     log["unmatched_specimens"] = dictionary.unmatched_values(std, "specimen")
     log["unmatched_wards"] = dictionary.unmatched_values(std, "ward")
     log["unmatched_results"] = bad_results
+    log["warnings"] = alerts.check(std)     # เชื้อที่ต้องตรวจสอบ (reference/organism_alerts.csv)
 
     std = grouping.apply_groups(std, organism_field="organism")
 

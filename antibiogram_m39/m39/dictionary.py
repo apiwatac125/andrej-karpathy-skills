@@ -6,7 +6,7 @@
     dictionary_for_microbiology_data.xlsx
         variables   : ชื่อคอลัมน์ (hospital_number, specimen_collection_date, organismname, ...)
         antibiotics : ชื่อคอลัมน์ผลยา -> ชื่อยามาตรฐาน
-        organisms   : ค่าชื่อ/โค้ดเชื้อ -> ชื่อเชื้อมาตรฐาน (no_growth = ตัดทิ้ง)
+        organisms   : ค่าชื่อ/โค้ดเชื้อ -> ชื่อเชื้อมาตรฐาน (no_growth / exclude = ตัดทิ้ง)
         specimens   : ค่าสิ่งส่งตรวจ -> กลุ่ม specimen
         wards       : ค่า ward -> กลุ่ม ward
         sir_values  : ค่าผลยา -> S / I / R / NT
@@ -50,7 +50,8 @@ HOSPITAL_VARIABLES = {
 HOSPITAL_REQUIRED = ["hospital_number", "date_of_admission"]
 
 DATE_FIELDS = ("collect_datetime", "admit_datetime", "discharge_datetime")
-NO_GROWTH = "no_growth"
+NO_GROWTH = "no_growth"   # ไม่ใช่เชื้อ (ไม่ขึ้นเชื้อ/normal flora)
+EXCLUDE = "exclude"       # เป็นเชื้อแต่ไม่ใช้ทำ antibiogram (เชื้อรา/ยีสต์, ยังระบุเชื้อไม่ได้)
 RESULT_VALUES = ("S", "I", "R", "NT")
 
 

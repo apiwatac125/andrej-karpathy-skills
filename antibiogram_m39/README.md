@@ -33,7 +33,7 @@ python run_antibiogram.py --micro ATB2025.xlsx --his QR1020.xls --paired --as-of
 |---|---|---|
 | `variables` | ชื่อคอลัมน์ | `hospital_number` ← `HN`, `specimen_collection_date` ← `SPCDATE`, `organismname` ← `CORGANISM` |
 | `antibiotics` | คอลัมน์ผลยา | `Meropenem` ← `MEM` |
-| `organisms` | ค่าชื่อ/โค้ดเชื้อ | `Klebsiella pneumoniae` ← `KLBP1M`; `no_growth` ← `No growth` (ตัดทิ้ง) |
+| `organisms` | ค่าชื่อ/โค้ดเชื้อ | `Klebsiella pneumoniae` ← `KLBP1M`; `no_growth` ← `No growth` (ตัดทิ้ง); `exclude` ← `CNDALB` (เชื้อรา/ยังระบุไม่ได้ — ตัดทิ้ง) |
 | `specimens` | ค่าสิ่งส่งตรวจ -> กลุ่ม | `Blood` ← `Hemoculture-Blood`; `Surveillance (screening)` ← `Rectal swab` (ตัดทิ้ง) |
 | `wards` | ค่า ward -> กลุ่ม | `ICU` ← (ยังว่าง — กรอกเมื่อได้ข้อมูล) |
 | `sir_values` | ค่าผลยา -> S / I / R / NT | `R` ← `N` (MLAB), `S` ← `$` |
@@ -51,6 +51,15 @@ python run_antibiogram.py --micro ATB2025.xlsx --his QR1020.xls --paired --as-of
    `unused_columns` (คอลัมน์ผลยาที่ยังไม่ map) -> เพิ่มใน `antibiotics` ·
    `unmatched_organisms/specimens/wards/results` -> เพิ่มแถวใน sheet ที่ตรงกัน
 4. รันซ้ำจนรายการ unmatched ว่าง (หรือเหลือแต่ที่ตั้งใจไม่ map) แล้วรันจริง
+5. ดู sheet `warnings` (พิมพ์บนหน้าจอด้วย) — เชื้อที่ต้องตรวจสอบ เช่น S. argenteus
+   และ `excluded_organisms` — ค่าที่ถูกตัดเพราะตั้งเป็น `exclude`
+
+### ชื่อเชื้อ: 1 เชื้อ = 1 ชื่อ
+ชื่อเดียวกันที่ระบบแลปเขียนหลายแบบต้องชี้ไปชื่อเดียวในคอลัมน์ A (ไม่งั้นการตัด isolate ซ้ำ
+ต่อผู้ป่วยจะแยกนับ) — ที่รวมไว้แล้ว: *Aeromonas hydrophila complex* (hydrophila / complex / ssp),
+*A. caviae complex*, *A. veronii* (รวม bv veronii), *Streptococcus mitis group* (mitis / mitis/oralis),
+*Burkholderia cepacia complex*, *Pseudomonas putida group*, *S. capitis*, *S. hominis* (รวม ssp),
+*Streptococcus viridans group*, *Beta-hemolytic Streptococci* — คอลัมน์ C บอกชื่อเดิม
 
 ## กติกา CLSI M39 ที่โปรแกรมทำ
 | กติกา | ตั้งค่าที่ |
@@ -61,6 +70,9 @@ python run_antibiogram.py --micro ATB2025.xlsx --his QR1020.xls --paired --as-of
 | first isolate per patient per species (เรียงตามวันส่งตรวจ) | `settings.yaml: deduplication` |
 | รายงาน **%S** เท่านั้น (I/SDD ไม่นับเป็น S) ยกเว้น Colistin คิด %I | `settings.yaml: susceptibility` |
 | เชื้อ < 30 isolate ไม่รายงาน %S และรวมกลุ่ม (genus / Other Enterobacterales) | `settings.yaml: min_isolates` · `reference/taxonomy.csv` |
+| Streptococcus < 30 รวมเป็น **Streptococcus viridans group** หรือ **Beta-hemolytic Streptococci** (กลุ่มตาม CLSI M100) | `reference/rollup_groups.csv` |
+| ตัดเชื้อรา/ยีสต์และเชื้อที่ยังระบุไม่ได้ (`exclude`) | `organisms` |
+| แจ้งเตือนเชื้อที่ต้องตรวจสอบ (S. argenteus) | `reference/organism_alerts.csv` |
 | เชื้อดื้อโดยธรรมชาติแสดง "R" · คู่ที่เลิกรายงานเว้นว่าง | `reference/intrinsic_resistance.csv` · `report_suppress.csv` |
 | %S ปัดเป็นจำนวนเต็มแบบครึ่งขึ้น (89.5 -> 90) | – |
 | แยก CAI/HAI: (วันส่งตรวจ − วัน admit) ≥ 2 วัน = HAI | `settings.yaml: classification` |

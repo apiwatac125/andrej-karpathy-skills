@@ -247,6 +247,7 @@ def to_publish_workbook(sections, classes_path: Path = CLASSES_PATH) -> bytes:
 
 CHECK_SHEETS = [
     ("steps", "จำนวนแถวหลังแต่ละขั้น"),
+    ("warnings", "แจ้งเตือน: พบเชื้อที่ต้องตรวจสอบ (ตั้งได้ที่ reference/organism_alerts.csv)"),
     ("variables", "คอลัมน์ไฟล์แลป: พบ/ไม่พบ ตาม sheet variables"),
     ("hospital_variables", "คอลัมน์ไฟล์ admission: พบ/ไม่พบ"),
     ("antibiotics", "ยาใน dictionary กับคอลัมน์ที่พบในไฟล์ ('-' = ไม่มีในไฟล์)"),
@@ -254,6 +255,7 @@ CHECK_SHEETS = [
     ("unmatched_specimens", "ค่าสิ่งส่งตรวจที่ยังไม่มีใน sheet specimens (ใช้ค่าดิบไปก่อน)"),
     ("unmatched_wards", "ค่า ward ที่ยังไม่มีใน sheet wards (ใช้ค่าดิบไปก่อน)"),
     ("unmatched_results", "ค่าผลยาที่ยังไม่มีใน sheet sir_values (ไม่นับ = ถือว่าไม่ได้ทดสอบ)"),
+    ("excluded_organisms", "ค่าเชื้อที่ตั้งเป็น exclude ใน sheet organisms (เชื้อรา/ยังระบุไม่ได้) — ตัดออก"),
     ("unused_columns", "คอลัมน์ในไฟล์ที่ไม่ได้ใช้ — ถ้าเป็นผลยา ให้เพิ่มใน sheet antibiotics"),
 ]
 

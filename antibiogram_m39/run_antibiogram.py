@@ -94,6 +94,8 @@ def main() -> int:
         n = len(log[name])
         if n:
             print(f"  ⚠ {name}: {n} ค่ายังไม่มีใน dictionary")
+    for w in log["warnings"].itertuples(index=False):
+        print(f"  ⚠ แจ้งเตือน {w.organism} {w.n_rows} แถว ({w.raw_values}): {w.message}")
     print(f"-> {check_path}")
     if args.check:
         return 0
