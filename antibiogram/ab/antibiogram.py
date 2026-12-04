@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 import pandas as pd
 
 
@@ -32,6 +34,13 @@ def _build_result_classifier(susc: dict):
         return None
 
     return classify
+
+
+def percent(n_susceptible: int, n_tested: int) -> int | None:
+    """%S เป็นจำนวนเต็ม ปัดครึ่งขึ้น (89.5 -> 90) — round() ของ Python ปัดครึ่งเข้าหาเลขคู่ (12.5 -> 12)."""
+    if not n_tested:
+        return None
+    return int(math.floor(100.0 * n_susceptible / n_tested + 0.5))
 
 
 def compute_antibiogram(
@@ -77,7 +86,7 @@ def compute_antibiogram(
             classified = group[ab].map(fn)
             n_tested = int(classified.notna().sum())
             n_susc = int((classified == "S").sum())
-            pct = int(round(100.0 * n_susc / n_tested)) if n_tested else None
+            pct = percent(n_susc, n_tested)
             rows.append(
                 {
                     "organism": organism,

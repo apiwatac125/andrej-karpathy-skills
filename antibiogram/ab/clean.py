@@ -28,6 +28,13 @@ def filter_culture_rows(
     return df[keep].copy(), dropped
 
 
+def looks_like_names(values: pd.Series) -> bool:
+    """คอลัมน์นี้เป็น "ชื่อเชื้อ" (ไม่ใช่โค้ด) หรือไม่: ค่าที่ไม่ว่างส่วนใหญ่ (> ครึ่ง) มีช่องว่าง."""
+    s = values.dropna().astype(str).str.strip()
+    s = s[s != ""]
+    return bool(len(s)) and bool(s.str.contains(" ", regex=False).mean() > 0.5)
+
+
 def filter_has_ast(
     df: pd.DataFrame,
     antibiotic_columns: list[str],
