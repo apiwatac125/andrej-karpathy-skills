@@ -60,12 +60,16 @@ def prepare(
     std = loader.apply_mapping(micro_df, col_map, ab_cols)
 
     _clean = conditions.get("cleaning", {})
-    # กรอง Gram stain จากคอลัมน์โค้ด (ถ้าเลือกไว้) ไม่งั้นใช้คอลัมน์ชื่อเชื้อ
-    code_field = "organism_code" if col_map.get("organism_code") else "organism"
+    # กรอง Gram stain ด้วยตัวอักษร "." / ช่องว่าง เฉพาะคอลัมน์ "โค้ดเชื้อ" เท่านั้น
+    # (ชื่อเชื้อมีช่องว่างเสมอ เช่น "Escherichia coli" -> ถ้ากรองที่ชื่อจะตัดทุกแถว)
+    # ไม่ได้เลือกคอลัมน์โค้ด หรือเลือกคอลัมน์เดียวกับชื่อเชื้อที่เป็นชื่อจริง -> ตัดเฉพาะแถวเชื้อว่าง
+    use_code = bool(col_map.get("organism_code"))
+    if use_code and col_map.get("organism_code") == col_map.get("organism"):
+        use_code = not clean.looks_like_names(std["organism_code"])
     std, _ = clean.filter_culture_rows(
         std,
-        organism_field=code_field,
-        exclude_substrings=tuple(_clean.get("drop_if_organism_contains", [".", " "])),
+        organism_field="organism_code" if use_code else "organism",
+        exclude_substrings=tuple(_clean.get("drop_if_organism_contains", [".", " "])) if use_code else (),
         drop_blank=_clean.get("drop_if_organism_blank", True),
     )
     steps["after_culture_filter"] = len(std)
@@ -81,6 +85,10 @@ def prepare(
     if "specimen" in std.columns:
         spg = specimen_group.load_specimen_groups()
         std["specimen"] = std["specimen"].map(lambda s: spg.group_of(s) or s if pd.notna(s) else s)
+        # CLSI M39: ไม่รวม surveillance/screening culture (กลุ่มตั้งใน config/specimens.csv)
+        excluded = set(_clean.get("exclude_specimen_groups", []))
+        std = std[~std["specimen"].isin(excluded)]
+        steps["after_surveillance_filter"] = len(std)
 
     if his_df is not None and his_hn_col and his_admit_col:
         adm = his_df

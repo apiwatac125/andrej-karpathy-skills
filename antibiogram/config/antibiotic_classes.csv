@@ -2,11 +2,11 @@ standard_name,class,order
 Penicillin,Penicillin,1
 Ampicillin,Penicillin,2
 Oxacillin,Penicillin,3
-Ceftazidime,Cepalosporins,4
-Ceftriaxone,Cepalosporins,5
-Cefotaxime,Cepalosporins,6
-Cefepime,Cepalosporins,7
-Cefoxitin,Cepalosporins,8
+Ceftazidime,Cephalosporins,4
+Ceftriaxone,Cephalosporins,5
+Cefotaxime,Cephalosporins,6
+Cefepime,Cephalosporins,7
+Cefoxitin,Cephalosporins,8
 Amoxicillin/Cla,β-lactam/β-lactamase inhibitor,9
 Ampicillin/Sulb,β-lactam/β-lactamase inhibitor,10
 Piperacil/Tazob,β-lactam/β-lactamase inhibitor,11

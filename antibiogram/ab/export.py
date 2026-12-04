@@ -54,15 +54,16 @@ def _write_publish_sheet(ws, long_form, drug_name, organism_totals, classes,
                          scope="All specimen & ward", date_range="",
                          organism_order=None):
     """เขียนตาราง antibiogram รูปแบบ publish ลงใน worksheet ที่ให้มา."""
-    # คอลัมน์ยาที่จะแสดง = ยาที่มีในข้อมูล และรู้จักใน antibiotic_classes เรียงตาม order
+    # คอลัมน์ยาที่จะแสดง = ยาที่มีในข้อมูล เรียงตาม order ใน antibiotic_classes
+    # ยาที่ไม่มีใน antibiotic_classes -> กลุ่ม "Other" ท้ายตาราง (เดิมถูกตัดทิ้งเงียบ ๆ)
+    classes = dict(classes)
     present_std = {}
     for ab in long_form["antibiotic"].unique():
         std = drug_name.get(ab, ab)
-        if std in classes and std not in present_std:
+        if std not in present_std:
             present_std[std] = ab
+            classes.setdefault(std, ("Other", 10**6 + len(present_std)))
     ordered = sorted(present_std, key=lambda s: classes[s][1])
-    if not ordered:
-        ordered = sorted(present_std)
 
     # cell lookup: (organism, std_drug) -> (value, n)
     cell = {}

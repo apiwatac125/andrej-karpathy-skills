@@ -55,6 +55,15 @@ python cli.py --micro ATB.xlsx --his HIS.csv --split --paired \
 (แถวที่ไวลดลง ≥10 จุดไฮไลต์แดง เพื่อเฝ้าระวังการดื้อยาที่เปลี่ยนเร็วกว่าตารางรายปี)
 เทสต์: `python tests/test_rolling.py`
 
+### กติกาที่แก้เพิ่ม (เทสต์: `python tests/test_fixes.py`)
+- %S ปัด **ครึ่งขึ้น** (12.5 → 13) ไม่ใช้ `round()` ของ Python ที่ปัดเข้าหาเลขคู่
+- วันที่ข้อความอ่านแบบ **วัน/เดือน/ปี** และแปลงปี **พ.ศ.** เป็น ค.ศ. อัตโนมัติ (ISO `ปี-เดือน-วัน` ก็อ่านได้)
+- ยาที่ไม่มีใน `config/antibiotic_classes.csv` ยังแสดงในตาราง publish (กลุ่ม **Other** ท้ายตาราง)
+- ถ้าเลือก "โค้ดเชื้อ" เป็นคอลัมน์เดียวกับชื่อเชื้อ จะไม่ใช้กฎตัด "." / ช่องว่าง (กันตัดทุกแถว)
+- **ตัด surveillance/screening culture** (CLSI M39): ใส่ชื่อ specimen ดิบที่เป็น screening
+  (เช่น rectal swab สำหรับคัด CRE/VRE) ลง `config/specimens.csv` กลุ่ม `Surveillance (screening)`
+  — กลุ่มที่ตัดตั้งได้ที่ `cleaning.exclude_specimen_groups` ใน `config/conditions.yaml`
+
 ## สิ่งที่จะยืนยันหลังได้ไฟล์จริง
 - รูปแบบวันที่/เวลา (มีเวลาด้วยไหม เพื่อคำนวณ 48 ชม. แม่นยำ)
 - ค่าผลจริงเป็น S/I/R หรือรูปแบบอื่น
