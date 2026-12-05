@@ -1,6 +1,6 @@
 """Intrinsic resistance — คู่ (เชื้อ x ยา) ที่ดื้อโดยธรรมชาติ แสดงเป็น "R".
 
-ตั้งต้นจากไฟล์ publish ปีล่าสุด (= ตารางที่ทีมใช้จริง ตรงกับ CLSI M100 Appendix B)
+ถอดจาก CLSI M100-Ed36 Appendix B (ตารางหลัก + NOTE) — คอลัมน์ source บอกว่ามาจากส่วนไหน
 แก้/เพิ่มได้ที่ reference/intrinsic_resistance.csv (คอลัมน์: organism, drug, source)
 
 การจับคู่ใช้ชื่อมาตรฐาน (เชื้อ = report_organism, ยา = standard drug name)

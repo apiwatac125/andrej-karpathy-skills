@@ -12,8 +12,8 @@ from dataclasses import dataclass, field
 
 import pandas as pd
 
-from . import (alerts, antibiogram, classify, clean, dedup, dictionary, grouping,
-               his_join, intrinsic, mdr, rollup, suppress)
+from . import (alerts, antibiogram, classify, clean, corrections, dedup, dictionary, grouping,
+               his_join, intrinsic, mdr, rollup, subsets, suppress)
 
 
 @dataclass
@@ -25,6 +25,7 @@ class Result:
     steps: dict = field(default_factory=dict)  # log จำนวนแถวแต่ละขั้น
     mdr: pd.DataFrame | None = None            # สรุป MDR type ต่อเชื้อ
     date_range: str = ""                       # ช่วงวันที่จริงของข้อมูลที่ใช้
+    subsets: dict = field(default_factory=dict)  # แถวย่อย -> แถวหลัก (เช่น MRSA -> S. aureus)
 
 
 def date_range_str(df: pd.DataFrame, col: str = "collect_datetime") -> str:
@@ -93,7 +94,10 @@ def prepare(
     log["unmatched_specimens"] = dictionary.unmatched_values(std, "specimen")
     log["unmatched_wards"] = dictionary.unmatched_values(std, "ward")
     log["unmatched_results"] = bad_results
-    log["warnings"] = alerts.check(std)     # เชื้อที่ต้องตรวจสอบ (reference/organism_alerts.csv)
+    # แก้ผลรายตัวตาม CLSI (iMLSB -> clindamycin R, MRS -> beta-lactam R) แล้วค่อยเตือน
+    std, log["corrections"] = corrections.apply(std, ab_cols)
+    warns = [w for w in (alerts.check(std), alerts.clindamycin_check(std)) if not w.empty]
+    log["warnings"] = pd.concat(warns, ignore_index=True) if warns else pd.DataFrame(columns=alerts.COLUMNS)
 
     std = grouping.apply_groups(std, organism_field="organism")
 
@@ -140,28 +144,32 @@ def finalize(
     work = work.copy()
     steps["after_filter"] = len(work)
 
+    pre = work
     if do_dedup:
         work = dedup.first_isolate_per_patient(work, scope=scope)
     steps["after_dedup"] = len(work)
 
     work = rollup.apply_rollup(work, min_iso, organism_field="organism",
                                keep_groups=set(grouping.load_groups().values()))
+    # แถวย่อย MRSA/MSSA, S. epidermidis/S. lugdunensis — first isolate ของชุดตัวเอง (M39 3.10.2)
+    extra, parent_of = subsets.build(pre, work, min_iso, scope if do_dedup else None)
+    calc = pd.concat([work, extra], ignore_index=True) if len(extra) else work
 
     drug_name = {ab: ab for ab in ab_cols}   # คอลัมน์ผลยาเป็นชื่อมาตรฐานแล้ว (dictionary)
     long_form = antibiogram.compute_antibiogram(
-        work, ab_cols, conditions, organism_field="report_organism",
-        intrinsic=intrinsic.load_intrinsic(), suppress=suppress.load_suppress(),
+        calc, ab_cols, conditions, organism_field="report_organism",
+        intrinsic=intrinsic.load_intrinsic(), suppress=suppress.load_suppress().scoped(specimens),
         drug_name=drug_name,
     )
     matrix = antibiogram.to_matrix(long_form, show_unreportable=show_unreportable)
-    totals = work["report_organism"].value_counts().to_dict()
+    totals = calc["report_organism"].value_counts().to_dict()
 
     # จำแนก MDR type ต่อ isolate แล้วสรุปต่อเชื้อ
     work_mdr = mdr.classify_mdr(work, drug_name, conditions, organism_field="organism")
     mdr_df = mdr.mdr_summary(work_mdr, report_field="report_organism")
 
     return Result(long_form, matrix, totals, drug_name, steps, mdr=mdr_df,
-                  date_range=date_range_str(work))
+                  date_range=date_range_str(work), subsets=parent_of)
 
 
 def run(micro_df, settings, micro_dict=None, his_df=None, his_dict=None,

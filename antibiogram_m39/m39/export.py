@@ -52,8 +52,12 @@ def _load_classes(path: Path = CLASSES_PATH) -> dict[str, tuple[str, int]]:
 def _write_publish_sheet(ws, long_form, drug_name, organism_totals, classes,
                          title="Percentage of susceptible bacteria",
                          scope="All specimen & ward", date_range="",
-                         organism_order=None):
-    """เขียนตาราง antibiogram รูปแบบ publish ลงใน worksheet ที่ให้มา."""
+                         organism_order=None, subsets=None):
+    """เขียนตาราง antibiogram รูปแบบ publish ลงใน worksheet ที่ให้มา.
+
+    subsets = {แถวย่อย: แถวหลัก} (เช่น MRSA -> S. aureus) — แถวย่อยแสดงต่อท้ายแถวหลัก.
+    """
+    subsets = subsets or {}
     # คอลัมน์ยาที่จะแสดง = ยาที่มีในข้อมูล เรียงตาม reference/antibiotics.csv
     # ยาที่ไม่มีใน reference (เพิ่มเองใน dictionary) ไปอยู่ท้ายตาราง class "Other"
     classes = dict(classes)
@@ -77,8 +81,14 @@ def _write_publish_sheet(ws, long_form, drug_name, organism_totals, classes,
             val = None
         cell[(r["organism"], std)] = (val, int(r["n_tested"]))
 
-    organisms = organism_order or sorted(
-        organism_totals, key=lambda o: organism_totals.get(o, 0), reverse=True)
+    if organism_order:
+        organisms = organism_order
+    else:
+        organisms = []
+        for org in sorted((o for o in organism_totals if o not in subsets),
+                          key=lambda o: organism_totals.get(o, 0), reverse=True):
+            organisms.append(org)
+            organisms += [s for s, p in subsets.items() if p == org and s in organism_totals]
 
     ws.cell(row=1, column=2, value=title)
     ws.cell(row=2, column=2, value=date_range)
@@ -136,14 +146,39 @@ def _write_publish_sheet(ws, long_form, drug_name, organism_totals, classes,
                 bcell.fill = PatternFill("solid", fgColor=_band_fill(val))
         row += 2
 
-    ws.cell(row=row + 1, column=1, value="( ) = จำนวนเชื้อที่ทดสอบ")
-    ws.cell(row=row + 2, column=1, value="ยา Colistin เป็นการคำนวณจาก %I เท่านั้น")
+    for k, note in enumerate(_footnotes(long_form, drug_name, organisms, ordered, subsets), start=1):
+        ws.cell(row=row + k, column=1, value=note)
 
     ws.column_dimensions["A"].width = 26
     ws.column_dimensions["B"].width = 8
     for idx in range(len(ordered)):
         ws.column_dimensions[get_column_letter(3 + idx)].width = 6
     return ordered
+
+
+def _footnotes(long_form, drug_name, organisms, drugs, subsets) -> list[str]:
+    """หมายเหตุใต้ตาราง — แสดงเฉพาะข้อที่เกี่ยวกับแถว/คอลัมน์ที่อยู่ในตารางนี้."""
+    drugs, orgs = set(drugs), set(organisms)
+    shown = {(r["organism"], drug_name.get(r["antibiotic"], r["antibiotic"])) for _, r in long_form.iterrows()}
+    notes = ["( ) = จำนวนเชื้อที่ทดสอบ"]
+    if long_form["intrinsic"].eq(True).any():
+        notes.append("R = ดื้อโดยธรรมชาติ หรือถือว่าดื้อตามกติกา (CLSI M100 Appendix B)")
+    if "Colistin" in drugs:
+        notes.append("Colistin: แสดงเป็น %I (ร้อยละ intermediate) เพราะ CLSI M100 ไม่มีหมวด susceptible สำหรับ colistin")
+    if "Gentamicin" in drugs and any(o.startswith("Enterococcus") for o in orgs):
+        notes.append("Enterococcus: Gentamicin = การทดสอบ high-level gentamicin (synergy)")
+    if any(o.startswith("Pseudomonas") and (o, "Amikacin") not in shown for o in orgs) and "Amikacin" in drugs:
+        notes.append("Pseudomonas aeruginosa: Amikacin รายงานเฉพาะเชื้อจากปัสสาวะ (CLSI M100) — ดูตาราง Urine")
+    if any(o.startswith(("Salmonella", "Shigella")) for o in orgs):
+        notes.append("Salmonella/Shigella: ไม่แสดง aminoglycoside, cephalosporin รุ่น 1-2 และ cephamycin "
+                     "เพราะไม่ได้ผลทางคลินิก (CLSI M100 Appendix B)")
+    sub = {s for s in subsets if s in orgs}
+    if any(s.endswith(("(MRSA)", "(MSSA)")) for s in sub):
+        notes.append("MRSA/MSSA = S. aureus ที่ Oxacillin หรือ Cefoxitin ดื้อ/ไม่ดื้อ — แต่ละแถวนับ first isolate "
+                     "ต่อผู้ป่วยของชุดนั้นเอง ผลรวมจึงอาจมากกว่าแถว S. aureus (CLSI M39 ข้อ 3.10.2)")
+    if any(subsets[s] == "Coagulase Negative Staphylococci" for s in sub):
+        notes.append("S. epidermidis / S. lugdunensis แสดงแยกเมื่อมีตั้งแต่ 30 isolate ขึ้นไป และยังนับรวมในแถว CoNS")
+    return notes
 
 
 def _write_mdr_sheet(wb, mdr_df):
@@ -228,7 +263,7 @@ def to_publish_workbook(sections, classes_path: Path = CLASSES_PATH) -> bytes:
     for name, res, scope in sections:
         ws = wb.create_sheet(name[:31])
         _write_publish_sheet(ws, res.long_form, res.drug_name, res.totals, classes,
-                             scope=scope, date_range=res.date_range)
+                             scope=scope, date_range=res.date_range, subsets=res.subsets)
         d = res.long_form.copy()
         d.insert(0, "scope", scope)
         details.append(d)
@@ -255,6 +290,7 @@ CHECK_SHEETS = [
     ("unmatched_specimens", "ค่าสิ่งส่งตรวจที่ยังไม่มีใน sheet specimens (ใช้ค่าดิบไปก่อน)"),
     ("unmatched_wards", "ค่า ward ที่ยังไม่มีใน sheet wards (ใช้ค่าดิบไปก่อน)"),
     ("unmatched_results", "ค่าผลยาที่ยังไม่มีใน sheet sir_values (ไม่นับ = ถือว่าไม่ได้ทดสอบ)"),
+    ("corrections", "ผลรายตัวที่แก้ตามกติกา CLSI ก่อนคำนวณ (iMLSB -> clindamycin R, MRS -> beta-lactam R)"),
     ("excluded_organisms", "ค่าเชื้อที่ตั้งเป็น exclude ใน sheet organisms (เชื้อรา/ยังระบุไม่ได้) — ตัดออก"),
     ("unused_columns", "คอลัมน์ในไฟล์ที่ไม่ได้ใช้ — ถ้าเป็นผลยา ให้เพิ่มใน sheet antibiotics"),
 ]
@@ -303,11 +339,11 @@ def to_paired_excel(annual_res, rolling_res, scope: str = "All specimen & ward",
     wsa = wb.active
     wsa.title = "Annual"
     _write_publish_sheet(wsa, annual_res.long_form, annual_res.drug_name, annual_res.totals,
-                         classes, scope=scope,
+                         classes, scope=scope, subsets=annual_res.subsets,
                          date_range=getattr(annual_res, "window", {}).get("label", annual_res.date_range))
     wsr = wb.create_sheet("Rolling")
     _write_publish_sheet(wsr, rolling_res.long_form, rolling_res.drug_name, rolling_res.totals,
-                         classes, scope=scope,
+                         classes, scope=scope, subsets=rolling_res.subsets,
                          date_range=getattr(rolling_res, "window", {}).get("label", rolling_res.date_range))
     _write_compare_sheet(wb, _rolling.compare(annual_res, rolling_res))
     buffer = io.BytesIO()

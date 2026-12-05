@@ -51,7 +51,8 @@ python run_antibiogram.py --micro ATB2025.xlsx --his QR1020.xls --paired --as-of
    `unused_columns` (คอลัมน์ผลยาที่ยังไม่ map) -> เพิ่มใน `antibiotics` ·
    `unmatched_organisms/specimens/wards/results` -> เพิ่มแถวใน sheet ที่ตรงกัน
 4. รันซ้ำจนรายการ unmatched ว่าง (หรือเหลือแต่ที่ตั้งใจไม่ map) แล้วรันจริง
-5. ดู sheet `warnings` (พิมพ์บนหน้าจอด้วย) — เชื้อที่ต้องตรวจสอบ เช่น S. argenteus
+5. ดู sheet `warnings` (พิมพ์บนหน้าจอด้วย) — เชื้อที่ต้องตรวจสอบ เช่น S. argenteus, Ery R / Clinda S
+   · `corrections` — จำนวน isolate ที่ผลถูกแก้ (iMLSB, MRS)
    และ `excluded_organisms` — ค่าที่ถูกตัดเพราะตั้งเป็น `exclude`
 
 ### ชื่อเชื้อ: 1 เชื้อ = 1 ชื่อ
@@ -70,11 +71,17 @@ python run_antibiogram.py --micro ATB2025.xlsx --his QR1020.xls --paired --as-of
 | first isolate per patient per species (เรียงตามวันส่งตรวจ) | `settings.yaml: deduplication` |
 | รายงาน **%S** เท่านั้น (I/SDD ไม่นับเป็น S) ยกเว้น Colistin คิด %I | `settings.yaml: susceptibility` |
 | เชื้อ < 30 isolate ไม่รายงาน %S และรวมกลุ่ม (genus / Other Enterobacterales) | `settings.yaml: min_isolates` · `reference/taxonomy.csv` |
-| Streptococcus < 30 รวมเป็น **Streptococcus viridans group** หรือ **Beta-hemolytic Streptococci** (กลุ่มตาม CLSI M100) | `reference/rollup_groups.csv` |
+| Streptococcus < 30 รวมเป็น **Streptococcus viridans group** หรือ **Beta-hemolytic Streptococci** (สมาชิกกลุ่มตาม M100-Ed36 Table 2H-1/2H-2 comment 4: S. anginosus group = viridans) | `reference/rollup_groups.csv` |
 | ตัดเชื้อรา/ยีสต์และเชื้อที่ยังระบุไม่ได้ (`exclude`) | `organisms` |
 | แจ้งเตือนเชื้อที่ต้องตรวจสอบ (S. argenteus) | `reference/organism_alerts.csv` |
-| เชื้อดื้อโดยธรรมชาติแสดง "R" · คู่ที่เลิกรายงานเว้นว่าง | `reference/intrinsic_resistance.csv` · `report_suppress.csv` |
-| %S ปัดเป็นจำนวนเต็มแบบครึ่งขึ้น (89.5 -> 90) | – |
+| เชื้อดื้อโดยธรรมชาติแสดง "R" — ถอดจาก **M100-Ed36 Appendix B** (B1–B4 + NOTE, คอลัมน์ `source` บอกที่มา) | `reference/intrinsic_resistance.csv` |
+| คู่เชื้อ×ยาที่ไม่รายงาน = เว้นว่าง: P. aeruginosa gentamicin · P. aeruginosa **amikacin แสดงเฉพาะตาราง Urine** (`only_report_in_specimen`) · `Salmonella*`/`Shigella*` aminoglycoside, cephalosporin รุ่น 1–2, cephamycin | `reference/report_suppress.csv` |
+| แก้ผลรายตัวก่อนคำนวณ (M39 3.7 corrected interpretation): iMLSB → Clindamycin R · Staphylococcus ที่ Oxacillin/Cefoxitin R → β-lactam อื่น R (M100 B3 NOTE 2) | `m39/corrections.py` · ดู sheet `corrections` |
+| แถว **MRSA / MSSA** ใต้ S. aureus (M39 3.10.2: first isolate แยกต่อ subset) · **S. epidermidis / S. lugdunensis** แยกใต้ CoNS เมื่อ ≥ 30 | `m39/subsets.py` |
+| เตือน Erythromycin R / Clindamycin S (Staphylococcus, S. pneumoniae, BHS) ที่ยังไม่มีผล D-test | sheet `warnings` |
+| Enterococcus gentamicin = ผล high-level (synergy) จึงรายงานตามปกติ (ไม่ใช่ intrinsic R) | หมายเหตุใต้ตาราง |
+| หมายเหตุใต้ตารางขึ้นตามที่มีในตาราง: Colistin = %I, R = intrinsic, HL gentamicin, amikacin urine-only, Salmonella/Shigella, MRSA/MSSA, CoNS แยกชนิด | `m39/export.py` |
+| %S ปัดเป็นจำนวนเต็ม — M39 ไม่ได้กำหนดกรณีครึ่ง (ตัวอย่างใน M39 ปัดเข้าจำนวนเต็มใกล้สุด) โปรแกรมเลือกปัดครึ่งขึ้น (89.5 -> 90) | – |
 | แยก CAI/HAI: (วันส่งตรวจ − วัน admit) ≥ 2 วัน = HAI | `settings.yaml: classification` |
 
 วันที่: รองรับ วว/ดด/ปปปป, ปี-เดือน-วัน, **ปี พ.ศ.** (แปลงอัตโนมัติ), วันที่จาก Excel/DBF

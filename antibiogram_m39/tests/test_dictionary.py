@@ -42,7 +42,7 @@ def test_shipped_dictionary_maps_mlab_layout():
     assert list(std["organism"]) == ["Klebsiella pneumoniae", "Escherichia coli",
                                      "Coagulase Negative Staphylococci"]  # รวมกลุ่ม CoNS
     assert list(std["specimen"]) == ["Blood", "Urine", "Blood"]  # "urine" ตัวพิมพ์เล็กก็จับได้
-    assert list(std["Meropenem"]) == ["S", "R", "S"]            # MLAB "N" -> R
+    assert list(std["Meropenem"]) == ["S", "R", "R"]            # MLAB "N" -> R; CoNS OX=R -> MRS -> R
     assert "IGNORED_COL" in set(log["unused_columns"]["column"])
     assert set(log["unmatched_wards"]["value"]) == {"ICU-MED", "OPD"}   # sheet wards ยังว่าง
     assert set(hd.apply_columns(pd.DataFrame({"HN": ["1"], "วันที่ลงทะเบียน": ["01/02/2025"],

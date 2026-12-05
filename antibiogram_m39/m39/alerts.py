@@ -11,6 +11,7 @@ import pandas as pd
 
 ALERTS_PATH = Path(__file__).resolve().parent.parent / "reference" / "organism_alerts.csv"
 COLUMNS = ["organism", "n_rows", "raw_values", "message"]
+CLINDA_CHECK_GROUPS = ("Beta-hemolytic Streptococci",)
 
 
 def load_alerts(path: Path = ALERTS_PATH) -> dict[str, str]:
@@ -32,3 +33,26 @@ def check(std: pd.DataFrame, alerts: dict[str, str] | None = None) -> pd.DataFra
                      "raw_values": ", ".join(f"{v} ({n})" for v, n in raw.items()),
                      "message": msg})
     return pd.DataFrame(rows, columns=COLUMNS)
+
+
+def clindamycin_check(std: pd.DataFrame, rollup_groups: dict[str, str] | None = None) -> pd.DataFrame:
+    """Staphylococcus / S. pneumoniae / beta-hemolytic streptococci ที่ Erythromycin R แต่ Clindamycin S
+    (หลังแก้ iMLSB แล้ว) -> เตือนให้ยืนยันว่าแลปทำ D-test และส่งผลที่แก้แล้ว (CLSI M39 ข้อ 3.7)."""
+    if not {"Erythromycin", "Clindamycin"} <= set(std.columns):
+        return pd.DataFrame(columns=COLUMNS)
+    if rollup_groups is None:
+        from .rollup import load_rollup_groups
+        rollup_groups = load_rollup_groups()
+    org = std["organism"].astype(str)
+    target = (org.str.startswith("Staphylococcus") | (org == "Streptococcus pneumoniae")
+              | org.map(lambda o: rollup_groups.get(o) in CLINDA_CHECK_GROUPS))
+    hit = std[target & (std["Erythromycin"] == "R") & (std["Clindamycin"] == "S")]
+    if hit.empty:
+        return pd.DataFrame(columns=COLUMNS)
+    vc = hit["organism"].value_counts()
+    return pd.DataFrame([{
+        "organism": "Erythromycin R / Clindamycin S", "n_rows": len(hit),
+        "raw_values": ", ".join(f"{v} ({n})" for v, n in vc.items()),
+        "message": "ต้องทำ D-test (inducible clindamycin resistance) — ถ้าผลบวก clindamycin ต้องเป็น R "
+                   "(CLSI M39 ข้อ 3.7) ตรวจว่าไฟล์จากแลปเป็นผลที่แก้แล้ว",
+    }], columns=COLUMNS)
