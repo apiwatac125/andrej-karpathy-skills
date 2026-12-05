@@ -77,16 +77,19 @@ def test_mrsa_mssa_and_cons_rows():
             + _rows(5, "Staphylococcus aureus", 1000, day="2025-03-01", OX="R", VA="S")
             + _rows(30, "Staphylococcus epidermidis", 4000, OX="S", VA="S")
             + _rows(5, "Staphylococcus hominis", 5000, OX="S", VA="S")
-            + _rows(3, "Staphylococcus lugdunensis", 6000, OX="S", VA="S"))
+            + _rows(3, "Staphylococcus lugdunensis", 6000, OX="S", VA="S")
+            # โค้ด STPCNG แปลงเป็น "Coagulase Negative Staphylococci" ตรงๆ -> ยังต้องโดนกฎ MRS
+            + [dict(r, ORGANISM="STPCNG") for r in
+               _rows(2, "Coagulase Negative Staphylococci", 7000, OX="R", AUG="S", VA="S")])
     res, log = _run(rows)
     t = res.totals
     assert t["Staphylococcus aureus"] == 42
     assert t["Staphylococcus aureus (MRSA)"] == 15 and t["Staphylococcus aureus (MSSA)"] == 32
-    assert t["Coagulase Negative Staphylococci"] == 38 and t["Staphylococcus epidermidis"] == 30
+    assert t["Coagulase Negative Staphylococci"] == 40 and t["Staphylococcus epidermidis"] == 30
     assert "Staphylococcus lugdunensis" not in t                         # < 30 -> ไม่แยกแถว
     assert _cell(res, "Staphylococcus aureus", "Amoxicillin/Cla")["pct_susceptible"] == 76  # 32/42 (MRS -> R)
     assert bool(_cell(res, "Staphylococcus aureus (MRSA)", "Oxacillin")["intrinsic"])     # แสดง "R"
-    assert log["corrections"].set_index("rule").loc["MRS -> beta-lactam R", "n_isolates"] == 10
+    assert log["corrections"].set_index("rule").loc["MRS -> beta-lactam R", "n_isolates"] == 12  # S. aureus 10 + CoNS 2
 
     ws = load_workbook(io.BytesIO(export.to_publish_workbook([("ALL", res, "x")])))["ALL"]
     names = [r[0] for r in ws.iter_rows(min_row=6, values_only=True) if r[0]]

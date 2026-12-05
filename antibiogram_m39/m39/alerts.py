@@ -44,7 +44,7 @@ def clindamycin_check(std: pd.DataFrame, rollup_groups: dict[str, str] | None = 
         from .rollup import load_rollup_groups
         rollup_groups = load_rollup_groups()
     org = std["organism"].astype(str)
-    target = (org.str.startswith("Staphylococcus") | (org == "Streptococcus pneumoniae")
+    target = (org.str.contains("Staphylococc") | (org == "Streptococcus pneumoniae")   # รวม CoNS
               | org.map(lambda o: rollup_groups.get(o) in CLINDA_CHECK_GROUPS))
     hit = std[target & (std["Erythromycin"] == "R") & (std["Clindamycin"] == "S")]
     if hit.empty:

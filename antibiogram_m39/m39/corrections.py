@@ -50,7 +50,8 @@ def apply(std: pd.DataFrame, ab_cols: list[str]) -> tuple[pd.DataFrame, pd.DataF
         log.append({"rule": "iMLSB -> Clindamycin R", "n_isolates": int(icr.sum()),
                     "detail": "เชื้อที่ระบุ iMLSB/inducible ในชื่อหรือโค้ดเชื้อ (CLSI M39 ข้อ 3.7)"})
 
-    staph = out["organism"].astype(str).str.startswith("Staphylococcus")
+    # รวม "Coagulase Negative Staphylococci" ที่บางโค้ด (เช่น STPCNG) แปลงมาตรงๆ
+    staph = out["organism"].astype(str).str.contains("Staphylococc")
     mrs = staph & methicillin_resistant(out)
     changed = pd.Series(False, index=out.index)
     for c in _beta_lactams(ab_cols):
