@@ -25,7 +25,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from ab import config as cfg, loader, pipeline, rolling
+from ab import config as cfg, corrections, loader, pipeline, rolling
 
 HERE = Path(__file__).resolve().parent
 # คอลัมน์ที่ห้ามหลุดออกไปใน output (กันพลาด)
@@ -133,14 +133,17 @@ def build_summary(std: pd.DataFrame, ab_cols: list[str], conditions: dict,
     for st_type, st_name, sub in strata:
         if sub.empty:
             continue
+        # กลุ่ม specimen: ส่งขอบเขตให้ finalize เพื่อแสดงคู่ที่รายงานเฉพาะ specimen นั้น (เช่น amikacin ของ
+        # P. aeruginosa ในกลุ่ม Urine — config/report_suppress.csv คอลัมน์ only_report_in_specimen)
+        kw = {"specimens": [st_name]} if st_type == "specimen" else {}
         dt = pd.to_datetime(sub["collect_datetime"], errors="coerce")
         sub_years = sorted({int(y) for y in dt.dropna().dt.year.unique()})
         for y in sub_years:   # ปีที่กลุ่มนี้มีข้อมูล -> หน้าต่างรายปีไม่ว่างแน่นอน
-            _emit(rolling.annual(sub, ab_cols, conditions, year=y),
+            _emit(rolling.annual(sub, ab_cols, conditions, year=y, **kw),
                   str(y), st_type, st_name, rows)
         # กลุ่มที่ไม่มี isolate ในหน้าต่าง -> ไม่มีแถว rolling
         if g_end is not None and not rolling._window(sub, g_start, g_end).empty:
-            _emit(rolling.rolling(sub, ab_cols, conditions, end=g_end, months=rolling_months),
+            _emit(rolling.rolling(sub, ab_cols, conditions, end=g_end, months=rolling_months, **kw),
                   f"rolling{rolling_months}m", st_type, st_name, rows)
 
     df = pd.DataFrame(rows, columns=OUT_COLS)
@@ -296,6 +299,8 @@ def run(dbf_dir, profile, conditions, out, his_dir=None, encoding="cp874",
 
     std, steps = pipeline.prepare(raw, profile["col_map"], profile["ab_cols"], conditions,
                                   his_df=his, **his_kw)
+    for level, msg in corrections.messages(steps):
+        print(("⚠ " if level == "warning" else "") + msg)
     # นอกช่วง qr1020 หา admission ไม่เจอ -> classify ตีเป็น CAI (missing_admit_as) หมด
     # (เคยทำให้ตาราง CAI ปี 2023-2025 = All ทุกตัว) -> ไม่ให้ isolate พวกนี้เข้ากลุ่ม CAI/HAI
     if "infection_origin" in std.columns:

@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-from ab import config, export, loader, mapping, pipeline
+from ab import config, corrections, export, loader, mapping, pipeline
 
 st.set_page_config(page_title="Antibiogram (CLSI M39)", layout="wide")
 st.title("🧫 Antibiogram Generator (CLSI M39)")
@@ -122,6 +122,8 @@ std_df, steps = pipeline.prepare(
 )
 st.info(f"culture {steps.get('after_culture_filter', 0):,} → มีผล AST {steps.get('after_ast_filter', 0):,} isolates"
         + (f" · จับคู่ admit จาก HIS ได้ {steps['admit_matched']:,}" if "admit_matched" in steps else ""))
+for level, msg in corrections.messages(steps):
+    (st.warning if level == "warning" else st.caption)(msg)
 
 # --- 4. Filters -----------------------------------------------------------
 st.header("4) เลือกข้อมูลที่จะนำมาวิเคราะห์")
@@ -171,6 +173,7 @@ with c_dl1:
             scope=scope_txt,
             date_range=date_range,
             mdr_df=res.mdr,
+            subsets=res.subsets,
         ),
         file_name="antibiogram_publish.xlsx",
         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

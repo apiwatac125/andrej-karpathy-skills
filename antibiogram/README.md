@@ -64,6 +64,23 @@ python cli.py --micro ATB.xlsx --his HIS.csv --split --paired \
   (เช่น rectal swab สำหรับคัด CRE/VRE) ลง `config/specimens.csv` กลุ่ม `Surveillance (screening)`
   — กลุ่มที่ตัดตั้งได้ที่ `cleaning.exclude_specimen_groups` ใน `config/conditions.yaml`
 
+### กติกา CLSI M100-Ed36 / M39 (เทสต์: `python tests/test_clsi_rules.py`)
+- **intrinsic "R"** ถอดจาก M100-Ed36 Appendix B (B1–B4 + NOTE) — `config/intrinsic_resistance.csv`
+  คอลัมน์ `source` บอกที่มา (เดิมตั้งจากไฟล์ publish 2025; ตัด 4 แถวของ "Acinetobacter species"
+  เพราะ App B มีแค่ A. baumannii complex)
+- Enterococcus **gentamicin ไม่ใช่ intrinsic** — แลปทดสอบ high-level จึงรายงานตามปกติ (มีหมายเหตุใต้ตาราง)
+- `config/report_suppress.csv` (เว้นว่างในตาราง): P. aeruginosa gentamicin ทุกตาราง ·
+  P. aeruginosa **amikacin แสดงเฉพาะเมื่อเลือก specimen Urine อย่างเดียว** (คอลัมน์ `only_report_in_specimen`;
+  daily ETL กลุ่ม Urine ก็แสดง) · `Salmonella*` / `Shigella*` aminoglycoside, cephalosporin รุ่น 1–2, cephamycin
+- **แก้ผลรายตัวก่อนคิด %S** (M39 ข้อ 3.7, `ab/corrections.py`): ชื่อเชื้อดิบมี "iMLSB"/"inducible" → Clindamycin R ·
+  Staphylococcus (รวม CoNS) ที่ Oxacillin/Cefoxitin ไม่ไว → beta-lactam อื่นเป็น R (M100 B3 NOTE 2)
+  — จำนวนที่แก้อยู่ใน `steps` และแสดงบนหน้าจอ / CLI / daily ETL
+- **เตือน** Erythromycin R / Clindamycin S (Staphylococcus, S. pneumoniae, beta-hemolytic strep) ที่ยังไม่มีผล D-test
+- แถว **MRSA / MSSA** ใต้ S. aureus (first isolate แยกต่อชุด, M39 ข้อ 3.10.2) ·
+  **S. epidermidis / S. lugdunensis** ใต้ CoNS เมื่อมี ≥ 30 isolate (`ab/subsets.py`)
+- หมายเหตุใต้ตาราง publish ขึ้นตามที่มีในตาราง: Colistin = %I, R = intrinsic, HL gentamicin,
+  amikacin urine-only, Salmonella/Shigella, MRSA/MSSA, CoNS แยกชนิด
+
 ## สิ่งที่จะยืนยันหลังได้ไฟล์จริง
 - รูปแบบวันที่/เวลา (มีเวลาด้วยไหม เพื่อคำนวณ 48 ชม. แม่นยำ)
 - ค่าผลจริงเป็น S/I/R หรือรูปแบบอื่น

@@ -15,7 +15,7 @@ from pathlib import Path
 import pandas as pd
 
 from ab import config as cfg
-from ab import export, pipeline
+from ab import corrections, export, pipeline
 
 HERE = Path(__file__).resolve().parent
 
@@ -96,7 +96,11 @@ def main():
                            his_df=his, origins=origins, **his_kw)
         data = export.to_publish_excel(res.long_form, res.drug_name, res.totals,
                                        scope=f"All specimen & ward - {label}",
-                                       date_range=res.date_range, mdr_df=res.mdr)
+                                       date_range=res.date_range, mdr_df=res.mdr,
+                                       subsets=res.subsets)
+        if label == "ALL":
+            for level, msg in corrections.messages(res.steps):
+                print(("⚠ " if level == "warning" else "  ") + msg)
         fp = out_dir / f"antibiogram_{label}.xlsx"
         fp.write_bytes(data)
         reported = sum(1 for n in res.totals.values() if n >= 30)
