@@ -121,7 +121,11 @@ std_df, steps = pipeline.prepare(
     his_df=his_raw, his_hn_col=his_hn_col, his_admit_col=his_admit_col, his_an_col=his_an_col,
 )
 st.info(f"culture {steps.get('after_culture_filter', 0):,} → มีผล AST {steps.get('after_ast_filter', 0):,} isolates"
-        + (f" · จับคู่ admit จาก HIS ได้ {steps['admit_matched']:,}" if "admit_matched" in steps else ""))
+        + (f" · จับคู่ admit จาก HIS ได้ {steps['admit_matched']:,}" if "admit_matched" in steps else "")
+        + (f" · ตัดเชื้อรา/ยังระบุเชื้อไม่ได้ {steps['after_ast_filter'] - steps['after_exclude_filter']:,}"
+           if steps.get("after_ast_filter", 0) > steps.get("after_exclude_filter", 0) else ""))
+for level, msg in pipeline.notices(steps):
+    (st.warning if level == "warning" else st.caption)(msg)
 
 # --- 4. Filters -----------------------------------------------------------
 st.header("4) เลือกข้อมูลที่จะนำมาวิเคราะห์")
@@ -171,6 +175,7 @@ with c_dl1:
             scope=scope_txt,
             date_range=date_range,
             mdr_df=res.mdr,
+            subsets=res.subsets,
         ),
         file_name="antibiogram_publish.xlsx",
         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

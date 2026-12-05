@@ -29,6 +29,7 @@ def apply_groups(df: pd.DataFrame, organism_field: str = "organism",
     if not groups:
         return df
     out = df.copy()
+    out["organism_species"] = out[organism_field]      # ชื่อเชื้อก่อนรวมกลุ่ม (ใช้แยกแถวย่อย)
     out[organism_field] = out[organism_field].map(
         lambda v: groups.get(v, v) if pd.notna(v) else v
     )
