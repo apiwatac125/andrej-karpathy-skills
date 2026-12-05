@@ -1,0 +1,210 @@
+raw_name,standard_name,note
+*G+BUN,exclude,ตัดออก: ยังระบุเชื้อไม่ได้ (เดิม: Unidentified Gram Positive Bacilli)
+*G+CUN,exclude,ตัดออก: ยังระบุเชื้อไม่ได้ (เดิม: Unidentified Gram Positive Cocci)
+ACGSPP,Actinotignum species
+ACNB1N,Acinetobacter baumannii
+ACNBMC,Acinetobacter baumannii
+ACNBMN,Acinetobacter baumannii
+ACNBRZ,Acinetobacter bereziniae
+ACNJHN,Acinetobacter johnsonii
+ACNJNI,Acinetobacter junii
+ACNLTC,Acinetobacter lactucae
+ACNNSC,Acinetobacter nosocomialis
+ACNPTT,Acinetobacter pittii
+ACNSLI,Acinetobacter soli
+ACNSPP,Acinetobacter species
+ACNVRB,Acinetobacter variabilis
+ACRINS,Achromobacter insolitus
+ACRXDN,Achromobacter denitrificans
+ACRXLS,Achromobacter xylosoxidans
+ARMCVC,Aeromonas caviae complex
+ARMCVE,Aeromonas caviae complex,รวมชื่อ (เดิม: Aeromonas caviae)
+ARMENT,Aeromonas enteropelogenes(Aeromonas trota)
+ARMHDC,Aeromonas hydrophila complex
+ARMHDR,Aeromonas hydrophila complex,รวมชื่อ (เดิม: Aeromonas hydrophila)
+ARMHHD,Aeromonas hydrophila complex,รวมชื่อ (เดิม: Aeromonas hydrophila ssp hydrophila)
+ARMJND,Aeromonas jandaei
+ARMVRI,Aeromonas veronii
+ARMVRN,Aeromonas veronii,รวมชื่อ (เดิม: Aeromonas veronii bv veronii)
+ASPFMG,exclude,ตัดออก: เชื้อรา/ยีสต์ (เดิม: Aspergillus fumigatus)
+BCLCRS,Bacillus cereus
+BCLCTM,Bacillus cereus/thuringiensis/mycoides
+BCLSPP,Bacillus species
+BDDYST,exclude,ตัดออก: เชื้อรา/ยีสต์ (เดิม: Budding Yeast)
+BRBCSE,Brevibacterium casei
+BRNCTR,Moraxella (Branhamella) catarrhalis
+CHSGLM,Chryseobacterium gleum
+CHSIND,Chryseobacterium indologenes
+CMPFFT,Campylobacter fetus
+CNDALB,exclude,ตัดออก: เชื้อรา/ยีสต์ (เดิม: Candida albicans)
+CNDDBL,exclude,ตัดออก: เชื้อรา/ยีสต์ (เดิม: Candida dubliniensis)
+CNDGLL,exclude,ตัดออก: เชื้อรา/ยีสต์ (เดิม: Candida guilliermondii(Pichia guilliermondii))
+CNDKRS,exclude,ตัดออก: เชื้อรา/ยีสต์ (เดิม: Pichia kudriavzevii(Candida krusei)(Issatchenkia orientalis))
+CNDORT,exclude,ตัดออก: เชื้อรา/ยีสต์ (เดิม: Candida orthopsilosis)
+CNDPRP,exclude,ตัดออก: เชื้อรา/ยีสต์ (เดิม: Candida parapsilosis)
+CNDRGS,exclude,ตัดออก: เชื้อรา/ยีสต์ (เดิม: Candida rugosa)
+CNDTRP,exclude,ตัดออก: เชื้อรา/ยีสต์ (เดิม: Candida tropicalis)
+CRNAFT,Corynebacterium afermentans
+CRNAMC,Corynebacterium amycolatum
+CRNARM,Corynebacterium aurimucosum
+CRNCYL,Corynebacterium coyleae
+CRNGCR,Corynebacterium glucuronolyticum
+CRNPRP,Corynebacterium propinquum
+CRNPSD,Corynebacterium pseudodiphtheriticum
+CRNSML,Corynebacterium simulans
+CRNSPP,Corynebacterium species
+CRNSTG,Corynebacterium striatum
+CRNSTR,Corynebacterium striatum
+CRPNFR,exclude,ตัดออก: เชื้อรา/ยีสต์ (เดิม: Cryptococcus neoformans)
+CTRDVR,Citrobacter koseri
+CTRFRN,Citrobacter freundii
+DLFLCS,Delftia lacustris
+DRBHMN,Dermabacter hominis
+ELZANP,Elizabethkingia anophelis
+ENCAVM,Enterococcus avium
+ENCCSS,Enterococcus casseliflavus
+ENCF2M,Enterococcus faecium
+ENCFCL,Enterococcus faecalis
+ENCFCM,Enterococcus faecium
+ENCHRA,Enterococcus hirae
+ENTARG,Klebsiella(Enterobacter) aerogenes
+ENTBGN,Enterobacter bugandensis
+ENTCLC,Enterobacter cloacae
+ENTCLX,Enterobacter cloacae
+ENTHRM,Enterobacter hormaechei
+ENTSPP,Enterobacter species
+ESCCLI,Escherichia coli
+FUNGUS,exclude,ตัดออก: เชื้อรา/ยีสต์ (เดิม: FUNGUS)
+HMPINF,Haemophilus influenzae
+HMPPRN,Haemophilus parainfluenzae
+KCRRHZ,Kocuria rhizophila
+KLBOXT,Klebsiella oxytoca
+KLBP1M,Klebsiella pneumoniae
+KLBPNM,Klebsiella pneumoniae
+KLBPNP,Klebsiella pneumoniae
+KLBVRC,Klebsiella variicola
+LCTCNF,Weissella confusa
+LCTCRS,Lactobacillus crispatus
+LCTSPP,Lactobacillus species
+LSTMNC,Listeria monocytogenes
+MCRLTS,Micrococcus luteus
+MRGMRG,Morganella morganii
+MRXOSL,Moraxella osloensis
+NCPRSR,Necropsobacter rosorum
+NSMMSS,Nosocomiicoccus massiliensis
+PDTSPP,Pseudarthrobacter species
+PNTDSP,Pantoea dispersa
+PRNACN,Cutibacterium(Propionibacterium) acnes
+PRTHSR,Proteus hauseri
+PRTMRB,Proteus mirabilis
+PRTVLG,Proteus vulgaris
+PRVRTT,Providencia rettgeri
+PRVSTR,Providencia stuartii
+PSDA1G,Pseudomonas aeruginosa
+PSDACV,Delftia acidovorans
+PSDALG,Shewanella algae
+PSDARG,Pseudomonas aeruginosa
+PSDCP0,Burkholderia cepacia complex
+PSDCPC,Burkholderia cepacia complex,รวมชื่อ (เดิม: Burkholderia cepacia)
+PSDMLT,Stenotrophomonas maltophilia
+PSDMNT,Pseudomonas monteilii
+PSDMSS,Pseudomonas mosselii
+PSDPTD,Pseudomonas putida group,รวมชื่อ (เดิม: Pseudomonas putida)
+PSDPTG,Pseudomonas putida group
+PSDSMN,Burkholderia seminalis
+PSDSPP,Pseudomonas species
+PSTMLT,Pasteurella multocida
+SHWSPP,Shewanella species
+SRRMRC,Serratia marcescens
+SRRNMT,Serratia nematodiphila
+SRRSPP,Serratia species
+STMMCL,Rothia mucilaginosa
+STPA+S,Staphylococcus aureus
+STPA-A,Staphylococcus aureus
+STPA-X,Staphylococcus aureus
+STPACA,Staphylococcus aureus
+STPARS,Staphylococcus aureus
+STPART,Staphylococcus argenteus
+STPARX,Staphylococcus aureus
+STPCHN,Staphylococcus cohnii
+STPCNG,Coagulase Negative Staphylococci
+STPCPI,Staphylococcus capitis
+STPCPR,Staphylococcus caprae
+STPCPT,Staphylococcus capitis,รวมชื่อ (เดิม: Staphylococcus capitis ssp capitis)
+STPEPD,Staphylococcus epidermidis
+STPHMH,Staphylococcus hominis,รวมชื่อ (เดิม: Staphylococcus hominis ssp hominis)
+STPHML,Staphylococcus haemolyticus
+STPHMN,Staphylococcus hominis
+STPINT,Staphylococcus intermedius
+STPLGD,Staphylococcus lugdunensis
+STPPST,Staphylococcus pasteuri
+STPPTK,Staphylococcus pettenkoferi
+STPSPR,Staphylococcus saprophyticus
+STPURL,Staphylococcus ureilyticus
+STPWRN,Staphylococcus warneri
+STTA-L,Streptococcus agalactiae (Strep. Group B)
+STTAGL,Streptococcus agalactiae (Strep. Group B)
+STTANG,Streptococcus anginosus
+STTBVL,Streptococcus gallolyticus
+STTCNS,Streptococcus constellatus
+STTDSG,Streptococcus dysgalactiae
+STTEQN,Streptococcus equinus
+STTIFR,Streptococcus infantarius
+STTMT0,Streptococcus mitis group
+STTMTO,Streptococcus mitis group,รวมชื่อ (เดิม: Streptococcus mitis/oralis)
+STTMTS,Streptococcus mitis group,รวมชื่อ (เดิม: Streptococcus mitis)
+STTP-N,Streptococcus pyogenes (Strep. group A)
+STTPGN,Streptococcus pyogenes (Strep. group A)
+STTPNM,Streptococcus pneumoniae
+STTPSG,Streptococcus parasanguinis
+STTSLV,Streptococcus salivarius
+STTVRD,Streptococcus viridans group,รวมชื่อ (เดิม: viridans group Streptococci)
+STTVST,Streptococcus vestibularis
+TRLGLC,exclude,ตัดออก: เชื้อรา/ยีสต์ (เดิม: Candida glabrata complex)
+TRSASH,exclude,ตัดออก: เชื้อรา/ยีสต์ (เดิม: Trichosporon asahii)
+YEAST,exclude,ตัดออก: เชื้อรา/ยีสต์ (เดิม: Yeast)
+Z0C00C,Salmonella serogroup C
+Z0D00D,Salmonella serogroup D
+Z0E00E,Salmonella serogroup E
+Acinetobacter baumannii 1,Acinetobacter baumannii
+Acinetobacter baumannii complex,Acinetobacter baumannii
+Corynebacterium striatum group,Corynebacterium striatum
+Enterococcus faecium 2,Enterococcus faecium
+Enterobacter cloacae complex,Enterobacter cloacae
+Klebsiella pneumoniae 1,Klebsiella pneumoniae
+Klebsiella pneumoniae ssp pneumoniae,Klebsiella pneumoniae
+Pseudomonas aeruginosa 1,Pseudomonas aeruginosa
+Staphylococcus aureus (iMLSB resistant strain),Staphylococcus aureus
+Stap. aureus complex (S.argenteus)_,Staphylococcus argenteus,S. aureus complex ที่ระบุ S. argenteus -> นับเป็น S. argenteus (มีแจ้งเตือน)
+Staphylococcus aureus complex_,Staphylococcus aureus
+Staphylococcus aureus complex (S.argenteus),Staphylococcus argenteus,S. aureus complex ที่ระบุ S. argenteus -> นับเป็น S. argenteus (มีแจ้งเตือน)
+Staphylococcus aureus complex,Staphylococcus aureus
+Streptococcus agalactiae_,Streptococcus agalactiae (Strep. Group B)
+Streptococcus pyogenes_,Streptococcus pyogenes (Strep. group A)
+Aeromonas caviae,Aeromonas caviae complex,รวมชื่อ (เดิม: Aeromonas caviae)
+Aeromonas hydrophila,Aeromonas hydrophila complex,รวมชื่อ (เดิม: Aeromonas hydrophila)
+Aeromonas hydrophila ssp hydrophila,Aeromonas hydrophila complex,รวมชื่อ (เดิม: Aeromonas hydrophila ssp hydrophila)
+Aeromonas veronii bv veronii,Aeromonas veronii,รวมชื่อ (เดิม: Aeromonas veronii bv veronii)
+Aspergillus fumigatus,exclude,ตัดออก: เชื้อรา/ยีสต์ (เดิม: Aspergillus fumigatus)
+Beta hemolytic streptococci,Beta-hemolytic Streptococci,รวมชื่อ (เดิม: Beta hemolytic streptococci)
+Budding Yeast,exclude,ตัดออก: เชื้อรา/ยีสต์ (เดิม: Budding Yeast)
+Burkholderia cepacia,Burkholderia cepacia complex,รวมชื่อ (เดิม: Burkholderia cepacia)
+Candida albicans,exclude,ตัดออก: เชื้อรา/ยีสต์ (เดิม: Candida albicans)
+Candida dubliniensis,exclude,ตัดออก: เชื้อรา/ยีสต์ (เดิม: Candida dubliniensis)
+Candida glabrata complex,exclude,ตัดออก: เชื้อรา/ยีสต์ (เดิม: Candida glabrata complex)
+Candida guilliermondii(Pichia guilliermondii),exclude,ตัดออก: เชื้อรา/ยีสต์ (เดิม: Candida guilliermondii(Pichia guilliermondii))
+Candida orthopsilosis,exclude,ตัดออก: เชื้อรา/ยีสต์ (เดิม: Candida orthopsilosis)
+Candida parapsilosis,exclude,ตัดออก: เชื้อรา/ยีสต์ (เดิม: Candida parapsilosis)
+Candida rugosa,exclude,ตัดออก: เชื้อรา/ยีสต์ (เดิม: Candida rugosa)
+Candida tropicalis,exclude,ตัดออก: เชื้อรา/ยีสต์ (เดิม: Candida tropicalis)
+Cryptococcus neoformans,exclude,ตัดออก: เชื้อรา/ยีสต์ (เดิม: Cryptococcus neoformans)
+Pichia kudriavzevii(Candida krusei)(Issatchenkia orientalis),exclude,ตัดออก: เชื้อรา/ยีสต์ (เดิม: Pichia kudriavzevii(Candida krusei)(Issatchenkia orientalis))
+Pseudomonas putida,Pseudomonas putida group,รวมชื่อ (เดิม: Pseudomonas putida)
+Staphylococcus capitis ssp capitis,Staphylococcus capitis,รวมชื่อ (เดิม: Staphylococcus capitis ssp capitis)
+Staphylococcus hominis ssp hominis,Staphylococcus hominis,รวมชื่อ (เดิม: Staphylococcus hominis ssp hominis)
+Streptococcus mitis,Streptococcus mitis group,รวมชื่อ (เดิม: Streptococcus mitis)
+Streptococcus mitis/oralis,Streptococcus mitis group,รวมชื่อ (เดิม: Streptococcus mitis/oralis)
+Trichosporon asahii,exclude,ตัดออก: เชื้อรา/ยีสต์ (เดิม: Trichosporon asahii)
+Unidentified Gram Positive Bacilli,exclude,ตัดออก: ยังระบุเชื้อไม่ได้ (เดิม: Unidentified Gram Positive Bacilli)
+Unidentified Gram Positive Cocci,exclude,ตัดออก: ยังระบุเชื้อไม่ได้ (เดิม: Unidentified Gram Positive Cocci)
+viridans group Streptococci,Streptococcus viridans group,รวมชื่อ (เดิม: viridans group Streptococci)

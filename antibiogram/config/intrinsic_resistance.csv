@@ -1,0 +1,486 @@
+organism,drug,source
+Citrobacter freundii,Ampicillin,M100-Ed36 App B1
+Citrobacter freundii,Amoxicillin/Cla,M100-Ed36 App B1
+Citrobacter freundii,Ampicillin/Sulb,M100-Ed36 App B1
+Citrobacter freundii,Cefazolin,M100-Ed36 App B1
+Citrobacter freundii,Cefoxitin,M100-Ed36 App B1
+Citrobacter freundii,Cefuroxime,M100-Ed36 App B1
+Citrobacter koseri,Ampicillin,M100-Ed36 App B1
+Enterobacter cloacae,Ampicillin,M100-Ed36 App B1
+Enterobacter cloacae,Amoxicillin/Cla,M100-Ed36 App B1
+Enterobacter cloacae,Ampicillin/Sulb,M100-Ed36 App B1
+Enterobacter cloacae,Cefazolin,M100-Ed36 App B1
+Enterobacter cloacae,Cefoxitin,M100-Ed36 App B1
+Enterobacter hormaechei,Ampicillin,M100-Ed36 App B1
+Enterobacter hormaechei,Amoxicillin/Cla,M100-Ed36 App B1
+Enterobacter hormaechei,Ampicillin/Sulb,M100-Ed36 App B1
+Enterobacter hormaechei,Cefazolin,M100-Ed36 App B1
+Enterobacter hormaechei,Cefoxitin,M100-Ed36 App B1
+Klebsiella(Enterobacter) aerogenes,Ampicillin,M100-Ed36 App B1
+Klebsiella(Enterobacter) aerogenes,Amoxicillin/Cla,M100-Ed36 App B1
+Klebsiella(Enterobacter) aerogenes,Ampicillin/Sulb,M100-Ed36 App B1
+Klebsiella(Enterobacter) aerogenes,Cefazolin,M100-Ed36 App B1
+Klebsiella(Enterobacter) aerogenes,Cefoxitin,M100-Ed36 App B1
+Klebsiella pneumoniae,Ampicillin,M100-Ed36 App B1
+Klebsiella oxytoca,Ampicillin,M100-Ed36 App B1
+Klebsiella variicola,Ampicillin,M100-Ed36 App B1
+Morganella morganii,Ampicillin,M100-Ed36 App B1
+Morganella morganii,Amoxicillin/Cla,M100-Ed36 App B1
+Morganella morganii,Cefazolin,M100-Ed36 App B1
+Morganella morganii,Cefuroxime,M100-Ed36 App B1
+Morganella morganii,Tigecycline,M100-Ed36 App B1
+Morganella morganii,Nitrofurantoin,M100-Ed36 App B1
+Morganella morganii,Colistin,M100-Ed36 App B1
+Proteus mirabilis,Tetracycline,M100-Ed36 App B1
+Proteus mirabilis,Doxycycline,M100-Ed36 App B1
+Proteus mirabilis,Minocycline,M100-Ed36 App B1
+Proteus mirabilis,Tigecycline,M100-Ed36 App B1
+Proteus mirabilis,Nitrofurantoin,M100-Ed36 App B1
+Proteus mirabilis,Colistin,M100-Ed36 App B1
+Proteus vulgaris,Ampicillin,M100-Ed36 App B1
+Proteus vulgaris,Cefazolin,M100-Ed36 App B1
+Proteus vulgaris,Cefuroxime,M100-Ed36 App B1
+Proteus vulgaris,Tetracycline,M100-Ed36 App B1
+Proteus vulgaris,Doxycycline,M100-Ed36 App B1
+Proteus vulgaris,Minocycline,M100-Ed36 App B1
+Proteus vulgaris,Tigecycline,M100-Ed36 App B1
+Proteus vulgaris,Nitrofurantoin,M100-Ed36 App B1
+Proteus vulgaris,Colistin,M100-Ed36 App B1
+Providencia rettgeri,Ampicillin,M100-Ed36 App B1
+Providencia rettgeri,Amoxicillin/Cla,M100-Ed36 App B1
+Providencia rettgeri,Cefazolin,M100-Ed36 App B1
+Providencia rettgeri,Tetracycline,M100-Ed36 App B1
+Providencia rettgeri,Doxycycline,M100-Ed36 App B1
+Providencia rettgeri,Minocycline,M100-Ed36 App B1
+Providencia rettgeri,Tigecycline,M100-Ed36 App B1
+Providencia rettgeri,Nitrofurantoin,M100-Ed36 App B1
+Providencia rettgeri,Colistin,M100-Ed36 App B1
+Providencia stuartii,Ampicillin,M100-Ed36 App B1 (footnote e: not amikacin)
+Providencia stuartii,Amoxicillin/Cla,M100-Ed36 App B1 (footnote e: not amikacin)
+Providencia stuartii,Cefazolin,M100-Ed36 App B1 (footnote e: not amikacin)
+Providencia stuartii,Tetracycline,M100-Ed36 App B1 (footnote e: not amikacin)
+Providencia stuartii,Doxycycline,M100-Ed36 App B1 (footnote e: not amikacin)
+Providencia stuartii,Minocycline,M100-Ed36 App B1 (footnote e: not amikacin)
+Providencia stuartii,Tigecycline,M100-Ed36 App B1 (footnote e: not amikacin)
+Providencia stuartii,Nitrofurantoin,M100-Ed36 App B1 (footnote e: not amikacin)
+Providencia stuartii,Colistin,M100-Ed36 App B1 (footnote e: not amikacin)
+Providencia stuartii,Gentamicin,M100-Ed36 App B1 (footnote e: not amikacin)
+Providencia stuartii,Netilmicin,M100-Ed36 App B1 (footnote e: not amikacin)
+Serratia marcescens,Ampicillin,M100-Ed36 App B1
+Serratia marcescens,Amoxicillin/Cla,M100-Ed36 App B1
+Serratia marcescens,Ampicillin/Sulb,M100-Ed36 App B1
+Serratia marcescens,Cefazolin,M100-Ed36 App B1
+Serratia marcescens,Cefoxitin,M100-Ed36 App B1
+Serratia marcescens,Cefuroxime,M100-Ed36 App B1
+Serratia marcescens,Nitrofurantoin,M100-Ed36 App B1
+Serratia marcescens,Colistin,M100-Ed36 App B1
+Escherichia coli,Clindamycin,M100-Ed36 App B1 NOTE 2
+Escherichia coli,Daptomycin,M100-Ed36 App B1 NOTE 2
+Escherichia coli,Vancomycin,M100-Ed36 App B1 NOTE 2
+Escherichia coli,Teicoplanin,M100-Ed36 App B1 NOTE 2
+Escherichia coli,Linezolid,M100-Ed36 App B1 NOTE 2
+Escherichia coli,Rifampicin,M100-Ed36 App B1 NOTE 2
+Escherichia coli,Erythromycin,M100-Ed36 App B1 NOTE 2
+Klebsiella pneumoniae,Clindamycin,M100-Ed36 App B1 NOTE 2
+Klebsiella pneumoniae,Daptomycin,M100-Ed36 App B1 NOTE 2
+Klebsiella pneumoniae,Vancomycin,M100-Ed36 App B1 NOTE 2
+Klebsiella pneumoniae,Teicoplanin,M100-Ed36 App B1 NOTE 2
+Klebsiella pneumoniae,Linezolid,M100-Ed36 App B1 NOTE 2
+Klebsiella pneumoniae,Rifampicin,M100-Ed36 App B1 NOTE 2
+Klebsiella pneumoniae,Erythromycin,M100-Ed36 App B1 NOTE 2
+Klebsiella oxytoca,Clindamycin,M100-Ed36 App B1 NOTE 2
+Klebsiella oxytoca,Daptomycin,M100-Ed36 App B1 NOTE 2
+Klebsiella oxytoca,Vancomycin,M100-Ed36 App B1 NOTE 2
+Klebsiella oxytoca,Teicoplanin,M100-Ed36 App B1 NOTE 2
+Klebsiella oxytoca,Linezolid,M100-Ed36 App B1 NOTE 2
+Klebsiella oxytoca,Rifampicin,M100-Ed36 App B1 NOTE 2
+Klebsiella oxytoca,Erythromycin,M100-Ed36 App B1 NOTE 2
+Klebsiella variicola,Clindamycin,M100-Ed36 App B1 NOTE 2
+Klebsiella variicola,Daptomycin,M100-Ed36 App B1 NOTE 2
+Klebsiella variicola,Vancomycin,M100-Ed36 App B1 NOTE 2
+Klebsiella variicola,Teicoplanin,M100-Ed36 App B1 NOTE 2
+Klebsiella variicola,Linezolid,M100-Ed36 App B1 NOTE 2
+Klebsiella variicola,Rifampicin,M100-Ed36 App B1 NOTE 2
+Klebsiella variicola,Erythromycin,M100-Ed36 App B1 NOTE 2
+Klebsiella(Enterobacter) aerogenes,Clindamycin,M100-Ed36 App B1 NOTE 2
+Klebsiella(Enterobacter) aerogenes,Daptomycin,M100-Ed36 App B1 NOTE 2
+Klebsiella(Enterobacter) aerogenes,Vancomycin,M100-Ed36 App B1 NOTE 2
+Klebsiella(Enterobacter) aerogenes,Teicoplanin,M100-Ed36 App B1 NOTE 2
+Klebsiella(Enterobacter) aerogenes,Linezolid,M100-Ed36 App B1 NOTE 2
+Klebsiella(Enterobacter) aerogenes,Rifampicin,M100-Ed36 App B1 NOTE 2
+Klebsiella(Enterobacter) aerogenes,Erythromycin,M100-Ed36 App B1 NOTE 2
+Enterobacter cloacae,Clindamycin,M100-Ed36 App B1 NOTE 2
+Enterobacter cloacae,Daptomycin,M100-Ed36 App B1 NOTE 2
+Enterobacter cloacae,Vancomycin,M100-Ed36 App B1 NOTE 2
+Enterobacter cloacae,Teicoplanin,M100-Ed36 App B1 NOTE 2
+Enterobacter cloacae,Linezolid,M100-Ed36 App B1 NOTE 2
+Enterobacter cloacae,Rifampicin,M100-Ed36 App B1 NOTE 2
+Enterobacter cloacae,Erythromycin,M100-Ed36 App B1 NOTE 2
+Enterobacter hormaechei,Clindamycin,M100-Ed36 App B1 NOTE 2
+Enterobacter hormaechei,Daptomycin,M100-Ed36 App B1 NOTE 2
+Enterobacter hormaechei,Vancomycin,M100-Ed36 App B1 NOTE 2
+Enterobacter hormaechei,Teicoplanin,M100-Ed36 App B1 NOTE 2
+Enterobacter hormaechei,Linezolid,M100-Ed36 App B1 NOTE 2
+Enterobacter hormaechei,Rifampicin,M100-Ed36 App B1 NOTE 2
+Enterobacter hormaechei,Erythromycin,M100-Ed36 App B1 NOTE 2
+Enterobacter bugandensis,Clindamycin,M100-Ed36 App B1 NOTE 2
+Enterobacter bugandensis,Daptomycin,M100-Ed36 App B1 NOTE 2
+Enterobacter bugandensis,Vancomycin,M100-Ed36 App B1 NOTE 2
+Enterobacter bugandensis,Teicoplanin,M100-Ed36 App B1 NOTE 2
+Enterobacter bugandensis,Linezolid,M100-Ed36 App B1 NOTE 2
+Enterobacter bugandensis,Rifampicin,M100-Ed36 App B1 NOTE 2
+Enterobacter bugandensis,Erythromycin,M100-Ed36 App B1 NOTE 2
+Enterobacter species,Clindamycin,M100-Ed36 App B1 NOTE 2
+Enterobacter species,Daptomycin,M100-Ed36 App B1 NOTE 2
+Enterobacter species,Vancomycin,M100-Ed36 App B1 NOTE 2
+Enterobacter species,Teicoplanin,M100-Ed36 App B1 NOTE 2
+Enterobacter species,Linezolid,M100-Ed36 App B1 NOTE 2
+Enterobacter species,Rifampicin,M100-Ed36 App B1 NOTE 2
+Enterobacter species,Erythromycin,M100-Ed36 App B1 NOTE 2
+Citrobacter freundii,Clindamycin,M100-Ed36 App B1 NOTE 2
+Citrobacter freundii,Daptomycin,M100-Ed36 App B1 NOTE 2
+Citrobacter freundii,Vancomycin,M100-Ed36 App B1 NOTE 2
+Citrobacter freundii,Teicoplanin,M100-Ed36 App B1 NOTE 2
+Citrobacter freundii,Linezolid,M100-Ed36 App B1 NOTE 2
+Citrobacter freundii,Rifampicin,M100-Ed36 App B1 NOTE 2
+Citrobacter freundii,Erythromycin,M100-Ed36 App B1 NOTE 2
+Citrobacter koseri,Clindamycin,M100-Ed36 App B1 NOTE 2
+Citrobacter koseri,Daptomycin,M100-Ed36 App B1 NOTE 2
+Citrobacter koseri,Vancomycin,M100-Ed36 App B1 NOTE 2
+Citrobacter koseri,Teicoplanin,M100-Ed36 App B1 NOTE 2
+Citrobacter koseri,Linezolid,M100-Ed36 App B1 NOTE 2
+Citrobacter koseri,Rifampicin,M100-Ed36 App B1 NOTE 2
+Citrobacter koseri,Erythromycin,M100-Ed36 App B1 NOTE 2
+Serratia marcescens,Clindamycin,M100-Ed36 App B1 NOTE 2
+Serratia marcescens,Daptomycin,M100-Ed36 App B1 NOTE 2
+Serratia marcescens,Vancomycin,M100-Ed36 App B1 NOTE 2
+Serratia marcescens,Teicoplanin,M100-Ed36 App B1 NOTE 2
+Serratia marcescens,Linezolid,M100-Ed36 App B1 NOTE 2
+Serratia marcescens,Rifampicin,M100-Ed36 App B1 NOTE 2
+Serratia marcescens,Erythromycin,M100-Ed36 App B1 NOTE 2
+Serratia nematodiphila,Clindamycin,M100-Ed36 App B1 NOTE 2
+Serratia nematodiphila,Daptomycin,M100-Ed36 App B1 NOTE 2
+Serratia nematodiphila,Vancomycin,M100-Ed36 App B1 NOTE 2
+Serratia nematodiphila,Teicoplanin,M100-Ed36 App B1 NOTE 2
+Serratia nematodiphila,Linezolid,M100-Ed36 App B1 NOTE 2
+Serratia nematodiphila,Rifampicin,M100-Ed36 App B1 NOTE 2
+Serratia nematodiphila,Erythromycin,M100-Ed36 App B1 NOTE 2
+Serratia species,Clindamycin,M100-Ed36 App B1 NOTE 2
+Serratia species,Daptomycin,M100-Ed36 App B1 NOTE 2
+Serratia species,Vancomycin,M100-Ed36 App B1 NOTE 2
+Serratia species,Teicoplanin,M100-Ed36 App B1 NOTE 2
+Serratia species,Linezolid,M100-Ed36 App B1 NOTE 2
+Serratia species,Rifampicin,M100-Ed36 App B1 NOTE 2
+Serratia species,Erythromycin,M100-Ed36 App B1 NOTE 2
+Proteus mirabilis,Clindamycin,M100-Ed36 App B1 NOTE 2
+Proteus mirabilis,Daptomycin,M100-Ed36 App B1 NOTE 2
+Proteus mirabilis,Vancomycin,M100-Ed36 App B1 NOTE 2
+Proteus mirabilis,Teicoplanin,M100-Ed36 App B1 NOTE 2
+Proteus mirabilis,Linezolid,M100-Ed36 App B1 NOTE 2
+Proteus mirabilis,Rifampicin,M100-Ed36 App B1 NOTE 2
+Proteus mirabilis,Erythromycin,M100-Ed36 App B1 NOTE 2
+Proteus vulgaris,Clindamycin,M100-Ed36 App B1 NOTE 2
+Proteus vulgaris,Daptomycin,M100-Ed36 App B1 NOTE 2
+Proteus vulgaris,Vancomycin,M100-Ed36 App B1 NOTE 2
+Proteus vulgaris,Teicoplanin,M100-Ed36 App B1 NOTE 2
+Proteus vulgaris,Linezolid,M100-Ed36 App B1 NOTE 2
+Proteus vulgaris,Rifampicin,M100-Ed36 App B1 NOTE 2
+Proteus vulgaris,Erythromycin,M100-Ed36 App B1 NOTE 2
+Proteus hauseri,Clindamycin,M100-Ed36 App B1 NOTE 2
+Proteus hauseri,Daptomycin,M100-Ed36 App B1 NOTE 2
+Proteus hauseri,Vancomycin,M100-Ed36 App B1 NOTE 2
+Proteus hauseri,Teicoplanin,M100-Ed36 App B1 NOTE 2
+Proteus hauseri,Linezolid,M100-Ed36 App B1 NOTE 2
+Proteus hauseri,Rifampicin,M100-Ed36 App B1 NOTE 2
+Proteus hauseri,Erythromycin,M100-Ed36 App B1 NOTE 2
+Morganella morganii,Clindamycin,M100-Ed36 App B1 NOTE 2
+Morganella morganii,Daptomycin,M100-Ed36 App B1 NOTE 2
+Morganella morganii,Vancomycin,M100-Ed36 App B1 NOTE 2
+Morganella morganii,Teicoplanin,M100-Ed36 App B1 NOTE 2
+Morganella morganii,Linezolid,M100-Ed36 App B1 NOTE 2
+Morganella morganii,Rifampicin,M100-Ed36 App B1 NOTE 2
+Morganella morganii,Erythromycin,M100-Ed36 App B1 NOTE 2
+Providencia rettgeri,Clindamycin,M100-Ed36 App B1 NOTE 2
+Providencia rettgeri,Daptomycin,M100-Ed36 App B1 NOTE 2
+Providencia rettgeri,Vancomycin,M100-Ed36 App B1 NOTE 2
+Providencia rettgeri,Teicoplanin,M100-Ed36 App B1 NOTE 2
+Providencia rettgeri,Linezolid,M100-Ed36 App B1 NOTE 2
+Providencia rettgeri,Rifampicin,M100-Ed36 App B1 NOTE 2
+Providencia rettgeri,Erythromycin,M100-Ed36 App B1 NOTE 2
+Providencia stuartii,Clindamycin,M100-Ed36 App B1 NOTE 2
+Providencia stuartii,Daptomycin,M100-Ed36 App B1 NOTE 2
+Providencia stuartii,Vancomycin,M100-Ed36 App B1 NOTE 2
+Providencia stuartii,Teicoplanin,M100-Ed36 App B1 NOTE 2
+Providencia stuartii,Linezolid,M100-Ed36 App B1 NOTE 2
+Providencia stuartii,Rifampicin,M100-Ed36 App B1 NOTE 2
+Providencia stuartii,Erythromycin,M100-Ed36 App B1 NOTE 2
+Pantoea dispersa,Clindamycin,M100-Ed36 App B1 NOTE 2
+Pantoea dispersa,Daptomycin,M100-Ed36 App B1 NOTE 2
+Pantoea dispersa,Vancomycin,M100-Ed36 App B1 NOTE 2
+Pantoea dispersa,Teicoplanin,M100-Ed36 App B1 NOTE 2
+Pantoea dispersa,Linezolid,M100-Ed36 App B1 NOTE 2
+Pantoea dispersa,Rifampicin,M100-Ed36 App B1 NOTE 2
+Pantoea dispersa,Erythromycin,M100-Ed36 App B1 NOTE 2
+Other Enterobacterales,Clindamycin,M100-Ed36 App B1 NOTE 2
+Other Enterobacterales,Daptomycin,M100-Ed36 App B1 NOTE 2
+Other Enterobacterales,Vancomycin,M100-Ed36 App B1 NOTE 2
+Other Enterobacterales,Teicoplanin,M100-Ed36 App B1 NOTE 2
+Other Enterobacterales,Linezolid,M100-Ed36 App B1 NOTE 2
+Other Enterobacterales,Rifampicin,M100-Ed36 App B1 NOTE 2
+Other Enterobacterales,Erythromycin,M100-Ed36 App B1 NOTE 2
+Salmonella serogroup C,Clindamycin,M100-Ed36 App B1 NOTE 2
+Salmonella serogroup C,Daptomycin,M100-Ed36 App B1 NOTE 2
+Salmonella serogroup C,Vancomycin,M100-Ed36 App B1 NOTE 2
+Salmonella serogroup C,Teicoplanin,M100-Ed36 App B1 NOTE 2
+Salmonella serogroup C,Linezolid,M100-Ed36 App B1 NOTE 2
+Salmonella serogroup C,Rifampicin,M100-Ed36 App B1 NOTE 2
+Salmonella serogroup D,Clindamycin,M100-Ed36 App B1 NOTE 2
+Salmonella serogroup D,Daptomycin,M100-Ed36 App B1 NOTE 2
+Salmonella serogroup D,Vancomycin,M100-Ed36 App B1 NOTE 2
+Salmonella serogroup D,Teicoplanin,M100-Ed36 App B1 NOTE 2
+Salmonella serogroup D,Linezolid,M100-Ed36 App B1 NOTE 2
+Salmonella serogroup D,Rifampicin,M100-Ed36 App B1 NOTE 2
+Salmonella serogroup E,Clindamycin,M100-Ed36 App B1 NOTE 2
+Salmonella serogroup E,Daptomycin,M100-Ed36 App B1 NOTE 2
+Salmonella serogroup E,Vancomycin,M100-Ed36 App B1 NOTE 2
+Salmonella serogroup E,Teicoplanin,M100-Ed36 App B1 NOTE 2
+Salmonella serogroup E,Linezolid,M100-Ed36 App B1 NOTE 2
+Salmonella serogroup E,Rifampicin,M100-Ed36 App B1 NOTE 2
+Acinetobacter baumannii,Ampicillin,M100-Ed36 App B2
+Acinetobacter baumannii,Amoxicillin/Cla,M100-Ed36 App B2
+Acinetobacter baumannii,Aztreonam,M100-Ed36 App B2
+Acinetobacter baumannii,Ertapenem,M100-Ed36 App B2
+Acinetobacter baumannii,Chloramphenicol,M100-Ed36 App B2
+Acinetobacter baumannii,Fosfomycin,M100-Ed36 App B2
+Acinetobacter nosocomialis,Ampicillin,M100-Ed36 App B2
+Acinetobacter nosocomialis,Amoxicillin/Cla,M100-Ed36 App B2
+Acinetobacter nosocomialis,Aztreonam,M100-Ed36 App B2
+Acinetobacter nosocomialis,Ertapenem,M100-Ed36 App B2
+Acinetobacter nosocomialis,Chloramphenicol,M100-Ed36 App B2
+Acinetobacter nosocomialis,Fosfomycin,M100-Ed36 App B2
+Acinetobacter pittii,Ampicillin,M100-Ed36 App B2
+Acinetobacter pittii,Amoxicillin/Cla,M100-Ed36 App B2
+Acinetobacter pittii,Aztreonam,M100-Ed36 App B2
+Acinetobacter pittii,Ertapenem,M100-Ed36 App B2
+Acinetobacter pittii,Chloramphenicol,M100-Ed36 App B2
+Acinetobacter pittii,Fosfomycin,M100-Ed36 App B2
+Burkholderia cepacia complex,Ampicillin,M100-Ed36 App B2 (ไม่รวมช่อง footnote a)
+Burkholderia cepacia complex,Ampicillin/Sulb,M100-Ed36 App B2 (ไม่รวมช่อง footnote a)
+Burkholderia cepacia complex,Amoxicillin/Cla,M100-Ed36 App B2 (ไม่รวมช่อง footnote a)
+Burkholderia cepacia complex,Ertapenem,M100-Ed36 App B2 (ไม่รวมช่อง footnote a)
+Burkholderia cepacia complex,Colistin,M100-Ed36 App B2 (ไม่รวมช่อง footnote a)
+Burkholderia cepacia complex,Fosfomycin,M100-Ed36 App B2 (ไม่รวมช่อง footnote a)
+Burkholderia seminalis,Ampicillin,M100-Ed36 App B2 (ไม่รวมช่อง footnote a)
+Burkholderia seminalis,Ampicillin/Sulb,M100-Ed36 App B2 (ไม่รวมช่อง footnote a)
+Burkholderia seminalis,Amoxicillin/Cla,M100-Ed36 App B2 (ไม่รวมช่อง footnote a)
+Burkholderia seminalis,Ertapenem,M100-Ed36 App B2 (ไม่รวมช่อง footnote a)
+Burkholderia seminalis,Colistin,M100-Ed36 App B2 (ไม่รวมช่อง footnote a)
+Burkholderia seminalis,Fosfomycin,M100-Ed36 App B2 (ไม่รวมช่อง footnote a)
+Pseudomonas aeruginosa,Ampicillin,M100-Ed36 App B2
+Pseudomonas aeruginosa,Ampicillin/Sulb,M100-Ed36 App B2
+Pseudomonas aeruginosa,Amoxicillin/Cla,M100-Ed36 App B2
+Pseudomonas aeruginosa,Cefotaxime,M100-Ed36 App B2
+Pseudomonas aeruginosa,Ceftriaxone,M100-Ed36 App B2
+Pseudomonas aeruginosa,Ertapenem,M100-Ed36 App B2
+Pseudomonas aeruginosa,Tetracycline,M100-Ed36 App B2
+Pseudomonas aeruginosa,Doxycycline,M100-Ed36 App B2
+Pseudomonas aeruginosa,Minocycline,M100-Ed36 App B2
+Pseudomonas aeruginosa,Tigecycline,M100-Ed36 App B2
+Pseudomonas aeruginosa,Trimetho/Sulfa.,M100-Ed36 App B2
+Pseudomonas aeruginosa,Chloramphenicol,M100-Ed36 App B2
+Stenotrophomonas maltophilia,Ampicillin,M100-Ed36 App B2 (footnote b: tetracycline only)
+Stenotrophomonas maltophilia,Ampicillin/Sulb,M100-Ed36 App B2 (footnote b: tetracycline only)
+Stenotrophomonas maltophilia,Amoxicillin/Cla,M100-Ed36 App B2 (footnote b: tetracycline only)
+Stenotrophomonas maltophilia,Piperacil/Tazob,M100-Ed36 App B2 (footnote b: tetracycline only)
+Stenotrophomonas maltophilia,Cefotaxime,M100-Ed36 App B2 (footnote b: tetracycline only)
+Stenotrophomonas maltophilia,Ceftriaxone,M100-Ed36 App B2 (footnote b: tetracycline only)
+Stenotrophomonas maltophilia,Aztreonam,M100-Ed36 App B2 (footnote b: tetracycline only)
+Stenotrophomonas maltophilia,Imipenem,M100-Ed36 App B2 (footnote b: tetracycline only)
+Stenotrophomonas maltophilia,Meropenem,M100-Ed36 App B2 (footnote b: tetracycline only)
+Stenotrophomonas maltophilia,Ertapenem,M100-Ed36 App B2 (footnote b: tetracycline only)
+Stenotrophomonas maltophilia,Gentamicin,M100-Ed36 App B2 (footnote b: tetracycline only)
+Stenotrophomonas maltophilia,Amikacin,M100-Ed36 App B2 (footnote b: tetracycline only)
+Stenotrophomonas maltophilia,Netilmicin,M100-Ed36 App B2 (footnote b: tetracycline only)
+Stenotrophomonas maltophilia,Tetracycline,M100-Ed36 App B2 (footnote b: tetracycline only)
+Stenotrophomonas maltophilia,Fosfomycin,M100-Ed36 App B2 (footnote b: tetracycline only)
+Acinetobacter baumannii,Penicillin,M100-Ed36 App B2 NOTE
+Acinetobacter baumannii,Cefazolin,M100-Ed36 App B2 NOTE
+Acinetobacter baumannii,Cefuroxime,M100-Ed36 App B2 NOTE
+Acinetobacter baumannii,Cefoxitin,M100-Ed36 App B2 NOTE
+Acinetobacter baumannii,Clindamycin,M100-Ed36 App B2 NOTE
+Acinetobacter baumannii,Daptomycin,M100-Ed36 App B2 NOTE
+Acinetobacter baumannii,Vancomycin,M100-Ed36 App B2 NOTE
+Acinetobacter baumannii,Linezolid,M100-Ed36 App B2 NOTE
+Acinetobacter baumannii,Erythromycin,M100-Ed36 App B2 NOTE
+Acinetobacter baumannii,Rifampicin,M100-Ed36 App B2 NOTE
+Acinetobacter nosocomialis,Penicillin,M100-Ed36 App B2 NOTE
+Acinetobacter nosocomialis,Cefazolin,M100-Ed36 App B2 NOTE
+Acinetobacter nosocomialis,Cefuroxime,M100-Ed36 App B2 NOTE
+Acinetobacter nosocomialis,Cefoxitin,M100-Ed36 App B2 NOTE
+Acinetobacter nosocomialis,Clindamycin,M100-Ed36 App B2 NOTE
+Acinetobacter nosocomialis,Daptomycin,M100-Ed36 App B2 NOTE
+Acinetobacter nosocomialis,Vancomycin,M100-Ed36 App B2 NOTE
+Acinetobacter nosocomialis,Linezolid,M100-Ed36 App B2 NOTE
+Acinetobacter nosocomialis,Erythromycin,M100-Ed36 App B2 NOTE
+Acinetobacter nosocomialis,Rifampicin,M100-Ed36 App B2 NOTE
+Acinetobacter pittii,Penicillin,M100-Ed36 App B2 NOTE
+Acinetobacter pittii,Cefazolin,M100-Ed36 App B2 NOTE
+Acinetobacter pittii,Cefuroxime,M100-Ed36 App B2 NOTE
+Acinetobacter pittii,Cefoxitin,M100-Ed36 App B2 NOTE
+Acinetobacter pittii,Clindamycin,M100-Ed36 App B2 NOTE
+Acinetobacter pittii,Daptomycin,M100-Ed36 App B2 NOTE
+Acinetobacter pittii,Vancomycin,M100-Ed36 App B2 NOTE
+Acinetobacter pittii,Linezolid,M100-Ed36 App B2 NOTE
+Acinetobacter pittii,Erythromycin,M100-Ed36 App B2 NOTE
+Acinetobacter pittii,Rifampicin,M100-Ed36 App B2 NOTE
+Burkholderia cepacia complex,Penicillin,M100-Ed36 App B2 NOTE
+Burkholderia cepacia complex,Cefazolin,M100-Ed36 App B2 NOTE
+Burkholderia cepacia complex,Cefuroxime,M100-Ed36 App B2 NOTE
+Burkholderia cepacia complex,Cefoxitin,M100-Ed36 App B2 NOTE
+Burkholderia cepacia complex,Clindamycin,M100-Ed36 App B2 NOTE
+Burkholderia cepacia complex,Daptomycin,M100-Ed36 App B2 NOTE
+Burkholderia cepacia complex,Vancomycin,M100-Ed36 App B2 NOTE
+Burkholderia cepacia complex,Linezolid,M100-Ed36 App B2 NOTE
+Burkholderia cepacia complex,Erythromycin,M100-Ed36 App B2 NOTE
+Burkholderia cepacia complex,Rifampicin,M100-Ed36 App B2 NOTE
+Burkholderia seminalis,Penicillin,M100-Ed36 App B2 NOTE
+Burkholderia seminalis,Cefazolin,M100-Ed36 App B2 NOTE
+Burkholderia seminalis,Cefuroxime,M100-Ed36 App B2 NOTE
+Burkholderia seminalis,Cefoxitin,M100-Ed36 App B2 NOTE
+Burkholderia seminalis,Clindamycin,M100-Ed36 App B2 NOTE
+Burkholderia seminalis,Daptomycin,M100-Ed36 App B2 NOTE
+Burkholderia seminalis,Vancomycin,M100-Ed36 App B2 NOTE
+Burkholderia seminalis,Linezolid,M100-Ed36 App B2 NOTE
+Burkholderia seminalis,Erythromycin,M100-Ed36 App B2 NOTE
+Burkholderia seminalis,Rifampicin,M100-Ed36 App B2 NOTE
+Pseudomonas aeruginosa,Penicillin,M100-Ed36 App B2 NOTE
+Pseudomonas aeruginosa,Cefazolin,M100-Ed36 App B2 NOTE
+Pseudomonas aeruginosa,Cefuroxime,M100-Ed36 App B2 NOTE
+Pseudomonas aeruginosa,Cefoxitin,M100-Ed36 App B2 NOTE
+Pseudomonas aeruginosa,Clindamycin,M100-Ed36 App B2 NOTE
+Pseudomonas aeruginosa,Daptomycin,M100-Ed36 App B2 NOTE
+Pseudomonas aeruginosa,Vancomycin,M100-Ed36 App B2 NOTE
+Pseudomonas aeruginosa,Linezolid,M100-Ed36 App B2 NOTE
+Pseudomonas aeruginosa,Erythromycin,M100-Ed36 App B2 NOTE
+Pseudomonas aeruginosa,Rifampicin,M100-Ed36 App B2 NOTE
+Stenotrophomonas maltophilia,Penicillin,M100-Ed36 App B2 NOTE
+Stenotrophomonas maltophilia,Cefazolin,M100-Ed36 App B2 NOTE
+Stenotrophomonas maltophilia,Cefuroxime,M100-Ed36 App B2 NOTE
+Stenotrophomonas maltophilia,Cefoxitin,M100-Ed36 App B2 NOTE
+Stenotrophomonas maltophilia,Clindamycin,M100-Ed36 App B2 NOTE
+Stenotrophomonas maltophilia,Daptomycin,M100-Ed36 App B2 NOTE
+Stenotrophomonas maltophilia,Vancomycin,M100-Ed36 App B2 NOTE
+Stenotrophomonas maltophilia,Linezolid,M100-Ed36 App B2 NOTE
+Stenotrophomonas maltophilia,Erythromycin,M100-Ed36 App B2 NOTE
+Stenotrophomonas maltophilia,Rifampicin,M100-Ed36 App B2 NOTE
+Staphylococcus saprophyticus,Fosfomycin,M100-Ed36 App B3
+Staphylococcus capitis,Fosfomycin,M100-Ed36 App B3
+Staphylococcus aureus,Aztreonam,M100-Ed36 App B3 NOTE 1
+Staphylococcus aureus,Colistin,M100-Ed36 App B3 NOTE 1
+Staphylococcus argenteus,Aztreonam,M100-Ed36 App B3 NOTE 1
+Staphylococcus argenteus,Colistin,M100-Ed36 App B3 NOTE 1
+Coagulase Negative Staphylococci,Aztreonam,M100-Ed36 App B3 NOTE 1
+Coagulase Negative Staphylococci,Colistin,M100-Ed36 App B3 NOTE 1
+Staphylococcus epidermidis,Aztreonam,M100-Ed36 App B3 NOTE 1
+Staphylococcus epidermidis,Colistin,M100-Ed36 App B3 NOTE 1
+Staphylococcus lugdunensis,Aztreonam,M100-Ed36 App B3 NOTE 1
+Staphylococcus lugdunensis,Colistin,M100-Ed36 App B3 NOTE 1
+Staphylococcus species,Aztreonam,M100-Ed36 App B3 NOTE 1
+Staphylococcus species,Colistin,M100-Ed36 App B3 NOTE 1
+Staphylococcus aureus (MRSA),Aztreonam,M100-Ed36 App B3 NOTE 1
+Staphylococcus aureus (MRSA),Colistin,M100-Ed36 App B3 NOTE 1
+Staphylococcus aureus (MSSA),Aztreonam,M100-Ed36 App B3 NOTE 1
+Staphylococcus aureus (MSSA),Colistin,M100-Ed36 App B3 NOTE 1
+Staphylococcus aureus (MRSA),Penicillin,M100-Ed36 App B3 NOTE 2 (MRS)
+Staphylococcus aureus (MRSA),Ampicillin,M100-Ed36 App B3 NOTE 2 (MRS)
+Staphylococcus aureus (MRSA),Oxacillin,M100-Ed36 App B3 NOTE 2 (MRS)
+Staphylococcus aureus (MRSA),Cefazolin,M100-Ed36 App B3 NOTE 2 (MRS)
+Staphylococcus aureus (MRSA),Cefuroxime,M100-Ed36 App B3 NOTE 2 (MRS)
+Staphylococcus aureus (MRSA),Ceftazidime,M100-Ed36 App B3 NOTE 2 (MRS)
+Staphylococcus aureus (MRSA),Ceftriaxone,M100-Ed36 App B3 NOTE 2 (MRS)
+Staphylococcus aureus (MRSA),Cefotaxime,M100-Ed36 App B3 NOTE 2 (MRS)
+Staphylococcus aureus (MRSA),Cefepime,M100-Ed36 App B3 NOTE 2 (MRS)
+Staphylococcus aureus (MRSA),Cefoxitin,M100-Ed36 App B3 NOTE 2 (MRS)
+Staphylococcus aureus (MRSA),Amoxicillin/Cla,M100-Ed36 App B3 NOTE 2 (MRS)
+Staphylococcus aureus (MRSA),Ampicillin/Sulb,M100-Ed36 App B3 NOTE 2 (MRS)
+Staphylococcus aureus (MRSA),Piperacil/Tazob,M100-Ed36 App B3 NOTE 2 (MRS)
+Staphylococcus aureus (MRSA),Cefoperazone/Su,M100-Ed36 App B3 NOTE 2 (MRS)
+Staphylococcus aureus (MRSA),Ceftazidime/avi,M100-Ed36 App B3 NOTE 2 (MRS)
+Staphylococcus aureus (MRSA),Ceftolozane/Taz,M100-Ed36 App B3 NOTE 2 (MRS)
+Staphylococcus aureus (MRSA),Ertapenem,M100-Ed36 App B3 NOTE 2 (MRS)
+Staphylococcus aureus (MRSA),Meropenem,M100-Ed36 App B3 NOTE 2 (MRS)
+Staphylococcus aureus (MRSA),Imipenem,M100-Ed36 App B3 NOTE 2 (MRS)
+Staphylococcus aureus (MRSA),Doripenem,M100-Ed36 App B3 NOTE 2 (MRS)
+Enterococcus faecalis,Cefazolin,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus faecalis,Cefuroxime,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus faecalis,Ceftazidime,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus faecalis,Ceftriaxone,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus faecalis,Cefotaxime,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus faecalis,Cefepime,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus faecalis,Cefoxitin,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus faecalis,Amikacin,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus faecalis,Netilmicin,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus faecalis,Clindamycin,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus faecalis,Trimetho/Sulfa.,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus faecium,Cefazolin,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus faecium,Cefuroxime,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus faecium,Ceftazidime,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus faecium,Ceftriaxone,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus faecium,Cefotaxime,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus faecium,Cefepime,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus faecium,Cefoxitin,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus faecium,Amikacin,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus faecium,Netilmicin,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus faecium,Clindamycin,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus faecium,Trimetho/Sulfa.,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus casseliflavus,Cefazolin,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus casseliflavus,Cefuroxime,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus casseliflavus,Ceftazidime,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus casseliflavus,Ceftriaxone,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus casseliflavus,Cefotaxime,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus casseliflavus,Cefepime,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus casseliflavus,Cefoxitin,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus casseliflavus,Amikacin,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus casseliflavus,Netilmicin,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus casseliflavus,Clindamycin,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus casseliflavus,Trimetho/Sulfa.,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus avium,Cefazolin,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus avium,Cefuroxime,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus avium,Ceftazidime,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus avium,Ceftriaxone,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus avium,Cefotaxime,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus avium,Cefepime,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus avium,Cefoxitin,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus avium,Amikacin,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus avium,Netilmicin,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus avium,Clindamycin,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus avium,Trimetho/Sulfa.,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus hirae,Cefazolin,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus hirae,Cefuroxime,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus hirae,Ceftazidime,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus hirae,Ceftriaxone,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus hirae,Cefotaxime,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus hirae,Cefepime,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus hirae,Cefoxitin,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus hirae,Amikacin,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus hirae,Netilmicin,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus hirae,Clindamycin,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus hirae,Trimetho/Sulfa.,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus species,Cefazolin,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus species,Cefuroxime,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus species,Ceftazidime,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus species,Ceftriaxone,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus species,Cefotaxime,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus species,Cefepime,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus species,Cefoxitin,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus species,Amikacin,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus species,Netilmicin,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus species,Clindamycin,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus species,Trimetho/Sulfa.,M100-Ed36 App B4 footnote a (Enterococcus spp.)
+Enterococcus casseliflavus,Vancomycin,M100-Ed36 App B4
+Enterococcus faecalis,Aztreonam,M100-Ed36 App B4 NOTE
+Enterococcus faecalis,Colistin,M100-Ed36 App B4 NOTE
+Enterococcus faecium,Aztreonam,M100-Ed36 App B4 NOTE
+Enterococcus faecium,Colistin,M100-Ed36 App B4 NOTE
+Enterococcus casseliflavus,Aztreonam,M100-Ed36 App B4 NOTE
+Enterococcus casseliflavus,Colistin,M100-Ed36 App B4 NOTE
