@@ -127,11 +127,15 @@ def finalize(
     origins: list | None = None,
     show_unreportable: bool = False,
     steps: dict | None = None,
+    hospitals: list | None = None,
 ) -> Result:
     """filter -> dedup -> rollup -> antibiogram."""
     min_iso = int(conditions.get("reporting", {}).get("min_isolates", 30))
     do_dedup = bool(conditions.get("deduplication", {}).get("enabled", True))
-    scope = conditions.get("deduplication", {}).get("scope", ["hn", "organism"])
+    scope = list(conditions.get("deduplication", {}).get("scope", ["hn", "organism"]))
+    # HN เป็นเลขของแต่ละโรงพยาบาล -> ข้อมูลหลายโรงพยาบาลต้องนับผู้ป่วยแยกตามโรงพยาบาล
+    if "hospital" in std.columns and std["hospital"].notna().any() and "hospital" not in scope:
+        scope.append("hospital")
     steps = dict(steps or {})
 
     work = std
@@ -141,6 +145,8 @@ def finalize(
         work = work[work["ward"].isin(wards)]
     if origins is not None:
         work = work[work["infection_origin"].isin(origins)]
+    if hospitals is not None:
+        work = work[work["hospital"].isin(hospitals)]
     work = work.copy()
     steps["after_filter"] = len(work)
 

@@ -1,0 +1,104 @@
+"""เทสต์การเลือกขอบเขต (หน้าเว็บ): ตัวเลือกจากข้อมูล, โรงพยาบาลในสังกัด, ชื่อ sheet, ไฟล์ผล.
+
+รัน: python -m pytest -q tests/test_selection.py
+"""
+import io
+import sys
+import tempfile
+from pathlib import Path
+
+import pandas as pd
+from openpyxl import load_workbook
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(HERE))
+import synthetic as syn  # noqa: E402
+from m39 import dictionary, export, pipeline, selection  # noqa: E402
+from m39.settings import load_settings  # noqa: E402
+
+HOSP_DICT = dict(syn.MICRO_DICT, variables=syn.MICRO_DICT["variables"] + [("affiliated_hospital", "Hosp")])
+
+
+def with_hospitals(df: pd.DataFrame) -> pd.DataFrame:
+    """HN 1000–1019 อยู่ รพ.A (ช่องว่างหัวท้ายต้องถูกตัด) คนอื่นอยู่ รพ.B."""
+    df = df.copy()
+    hn = df["Patient ID"].astype(int)
+    df["Hosp"] = ["  รพ.A " if 1000 <= h < 1020 else "รพ.B" for h in hn]
+    return df
+
+
+def prepare(micro: pd.DataFrame, sheets: dict = HOSP_DICT):
+    tmp = Path(tempfile.mkdtemp())
+    md = dictionary.MicroDictionary.load(syn.write_dictionary(tmp / "m.xlsx", sheets))
+    settings = load_settings()
+    std, ab_cols, steps, log = pipeline.prepare(micro, settings, md)
+    return settings, std, ab_cols, steps
+
+
+def test_options_from_data():
+    _, std, _, _ = prepare(with_hospitals(syn.micro_data()))
+    opts = selection.options(std)
+    spec = dict(zip(opts["specimen"]["value"], opts["specimen"]["n_rows"]))
+    assert spec == {"Blood": 86, "Urine": 35}        # rectal swab / no growth ถูกตัดแล้ว
+    assert set(opts["ward"]["value"]) == {"ICU", "Medicine"}
+    hosp = dict(zip(opts["hospital"]["value"], opts["hospital"]["n_rows"]))
+    assert hosp == {"รพ.A": 40, "รพ.B": 81}
+
+    # ไม่ได้ map คอลัมน์โรงพยาบาล -> ไม่มีตัวเลือกโรงพยาบาล
+    _, std2, _, _ = prepare(syn.micro_data(), syn.MICRO_DICT)
+    assert "hospital" not in selection.options(std2)
+
+
+def test_same_hn_at_two_hospitals_counts_twice():
+    """HN เป็นเลขของแต่ละโรงพยาบาล: HN เดียวกันต่างโรงพยาบาล = คนละคน."""
+    rows = [{"Patient ID": str(i), "Collect Date": "01/02/2568", "Organism Name": "E. coli",
+             "Sample": "H/C", "Location": "MICU", "MEM (Meropenem)": "Sen", "Hosp": h}
+            for h in ("A", "B") for i in range(30)]
+    df = pd.DataFrame(rows)
+    settings, std, ab_cols, steps = prepare(df)
+    res = pipeline.finalize(std, ab_cols, settings, steps=steps)
+    assert res.totals["Escherichia coli"] == 60
+    res_a = pipeline.finalize(std, ab_cols, settings, steps=steps, hospitals=["A"])
+    assert res_a.totals["Escherichia coli"] == 30
+
+    settings, std, ab_cols, steps = prepare(df.drop(columns="Hosp"), syn.MICRO_DICT)
+    assert pipeline.finalize(std, ab_cols, settings, steps=steps).totals["Escherichia coli"] == 30
+
+
+def test_sheet_names():
+    names = selection.sheet_names(["ALL", "Pus/Wound/Soft tissue", "mdr", "x" * 40, "x" * 40, "a:b?"])
+    assert names == ["ALL", "Pus-Wound-Soft tissue", "mdr (2)", "x" * 31, "x" * 27 + " (2)", "a-b-"]
+    assert all(len(n) <= 31 for n in names)
+
+
+def test_plan():
+    # ไม่เลือกอะไร = ทุกค่า, sheet เดียว
+    assert selection.plan({}) == [("ALL", "All specimen & ward", {"origins": ["CAI", "HAI"]})]
+    # specimen 2 ค่า -> แยก sheet, ward ค่าเดียว -> ไม่แยก (ซ้ำกับ sheet รวม)
+    p = selection.plan({"ward": ["ICU"], "specimen": ["Blood", "Urine"], "hospital": []},
+                       split_origin=True)
+    assert [name for name, _, _ in p] == ["Selected", "CAI", "HAI", "Blood", "Urine"]
+    assert p[0][1] == "Specimen: Blood, Urine · Ward: ICU"
+    assert p[0][2] == {"specimens": ["Blood", "Urine"], "wards": ["ICU"], "origins": ["CAI", "HAI"]}
+    assert p[2][2]["origins"] == ["HAI"]
+    assert p[3][1] == "Specimen: Blood · Ward: ICU"
+    assert p[3][2]["specimens"] == ["Blood"] and p[3][2]["wards"] == ["ICU"]
+
+
+def test_workbook_from_selection():
+    settings, std, ab_cols, steps = prepare(with_hospitals(syn.micro_data()))
+    chosen = {"specimen": ["Blood", "Urine"], "ward": ["ICU"], "hospital": ["รพ.A", "รพ.B"]}
+    sections = selection.build_sections(std, ab_cols, settings, chosen, steps=steps)
+    wb = load_workbook(io.BytesIO(export.to_publish_workbook(sections, title="รพ.ทดสอบ — %S")))
+    assert wb.sheetnames == ["Selected", "Blood", "Urine", "รพ.A", "รพ.B", "MDR", "Details"]
+    ws = wb["Selected"]
+    assert ws["B1"].value == "รพ.ทดสอบ — %S"
+    assert ws["B3"].value == "Specimen: Blood, Urine · Ward: ICU · Hospital: รพ.A, รพ.B"
+
+    res = dict((name, r) for name, r, _ in sections)
+    # ICU: E. coli 40 ราย (20 รายแรกของ รพ.A + isolate ซ้ำจาก MICU ของอีก 20 ราย ซึ่งเป็นตัวแรก
+    # ในขอบเขตนี้ — กรองก่อนแล้วจึงตัดซ้ำ) + S. marcescens 5 + Weird bug 1
+    assert res["Selected"].steps["after_dedup"] == 46
+    assert res["รพ.A"].steps["after_dedup"] == 20
+    assert res["Urine"].steps["after_filter"] == 0     # Urine อยู่ Med 1 ทั้งหมด -> sheet ว่างได้ ไม่ error

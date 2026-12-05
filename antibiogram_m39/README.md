@@ -10,10 +10,23 @@
 ## ใช้งาน (แบบ AMASS)
 1. วางไฟล์ใน `data/` : `microbiology_data.xlsx` (จำเป็น) และ `hospital_admission_data.xlsx` (ถ้ามี, ใช้แยก CAI/HAI)
    รองรับ `.xlsx/.xls/.csv/.dbf`
-2. ดับเบิลคลิก `run_antibiogram.bat` (หรือ `python run_antibiogram.py --split --by specimen`)
+2. ดับเบิลคลิก **`run_antibiogram_app.bat`** — เปิดหน้าเว็บในเครื่อง (ดูหัวข้อถัดไป)
+   หรือ `run_antibiogram.bat` (ไม่มีหน้าจอ: ทุก specimen + CAI/HAI + แยกราย specimen)
 3. เปิดผลใน `output/`
    - `antibiogram.xlsx` — ตาราง %S รูปแบบ publish (sheet ALL / CAI / HAI / ราย specimen) + MDR + Details
    - `dictionary_check.xlsx` — log ตรวจ dictionary (คล้าย logfile ของ AMASS)
+
+### หน้าเว็บ: เลือก specimen / ward / โรงพยาบาลในสังกัด
+หน้าเว็บอ่านไฟล์ใน `data/` ก่อน แล้วสร้างตัวเลือกจากค่าที่พบจริง (หลังแปลงด้วย dictionary) พร้อมจำนวนแถว
+- **ชื่อโรงพยาบาล** — แสดงที่หัวตารางทุก sheet (`<ชื่อ> — Percentage of susceptible bacteria`)
+- **สิ่งส่งตรวจ / ward / โรงพยาบาลในสังกัด** — ไม่เลือก = ใช้ทุกค่า
+- ผล `output/antibiogram.xlsx`: sheet **Selected** (รวมตามที่เลือก) → CAI / HAI (ถ้ามีวัน admit) →
+  **sheet ละค่า** ของหัวข้อที่เลือกไว้ ≥ 2 ค่า (เช่น เลือก Blood + Urine ได้ sheet Blood, Urine;
+  แต่ละ sheet ยังกรองตามหัวข้ออื่นที่เลือกไว้) → MDR → Details
+- โรงพยาบาลในสังกัด: ใส่ชื่อคอลัมน์ในไฟล์ที่ sheet `variables` แถว `affiliated_hospital`
+  (ไม่ map = ไม่มีตัวเลือกนี้) — ค่าที่แสดงคือค่าในไฟล์ตรง ๆ
+- เปิดได้เฉพาะเครื่องนี้ (`.streamlit/config.toml`: `address = "localhost"`, ไม่ถามอีเมล, ไม่ส่งสถิติ,
+  ซ่อนปุ่ม Deploy) — ข้อมูลผู้ป่วยไม่ออกนอกเครื่อง · เปิดเองได้ด้วย `python -m streamlit run app.py`
 
 ```bash
 python run_antibiogram.py --check                      # ตรวจ dictionary อย่างเดียว
@@ -39,7 +52,7 @@ python run_antibiogram.py --micro ATB2025.xlsx --his QR1020.xls --paired --as-of
 | `sir_values` | ค่าผลยา -> S / I / R / NT | `R` ← `N` (MLAB), `S` ← `$` |
 
 ตัวแปรที่จำเป็น: `hospital_number`, `specimen_collection_date`, `organismname`
-(ที่เหลือไม่บังคับ: `specimen_type`, `organism_code`, `ward`, `date_of_admission`)
+(ที่เหลือไม่บังคับ: `specimen_type`, `organism_code`, `ward`, `date_of_admission`, `affiliated_hospital`)
 
 `dictionary_for_hospital_admission_data.xlsx` (sheet `variables`):
 `hospital_number`, `date_of_admission` (จำเป็น), `admission_number`, `date_of_discharge`
@@ -89,7 +102,9 @@ python run_antibiogram.py --micro ATB2025.xlsx --his QR1020.xls --paired --as-of
 ## โครงสร้าง
 ```
 antibiogram_m39/
-├── run_antibiogram.py / .bat   # ตัวรัน (แบบ AMASS อ่านจาก data/)
+├── app.py                      # หน้าเว็บในเครื่อง (Streamlit) — เปิดด้วย run_antibiogram_app.bat
+├── .streamlit/config.toml      # ผูกหน้าเว็บไว้ที่ localhost
+├── run_antibiogram.py / .bat   # ตัวรันไม่มีหน้าจอ (แบบ AMASS อ่านจาก data/)
 ├── settings.yaml               # กติกาการวิเคราะห์ (M39)
 ├── dictionaries/               # ★ ผู้ใช้แก้ที่นี่ (Excel แบบ AMASS)
 ├── reference/                  # ตารางของโปรแกรม: ยา+class, intrinsic R, taxonomy, CoNS
@@ -98,6 +113,7 @@ antibiogram_m39/
 │   ├── dictionary.py           # ★ อ่าน/ใช้ dictionary + เก็บค่าที่ map ไม่ได้
 │   ├── loader.py               # อ่านไฟล์ + แปลงวันที่
 │   ├── pipeline.py             # dictionary -> clean -> dedup -> rollup -> %S
+│   ├── selection.py            # ตัวเลือกจากข้อมูล + แผน sheet ของหน้าเว็บ
 │   └── ...                     # clean, dedup, classify, his_join, rollup, intrinsic, mdr, rolling, export
 └── tests/                      # pytest หรือ python tests/<ไฟล์>.py
 ```
@@ -105,7 +121,7 @@ antibiogram_m39/
 ## ต่างจาก `../antibiogram/` อย่างไร
 - **ใช้ dictionary แบบ AMASS แทน** `column_profiles.json` / `mlab_profile.json` / `organisms.csv` / `antibiotics.csv` / `specimens.csv` / ค่า S/I/R ใน `conditions.yaml`
 - คอลัมน์ผลยาเปลี่ยนเป็นชื่อมาตรฐานตั้งแต่ต้น (ยาเดียวมีหลายคอลัมน์ได้ — ใช้ค่าแรกที่ไม่ว่าง)
-- ไม่มี Streamlit / daily ETL / dashboard (เป็นตัวรันแบบ AMASS อย่างเดียว)
+- หน้าเว็บเลือกขอบเขตอย่างเดียว (specimen / ward / โรงพยาบาลในสังกัด) — ไม่มี daily ETL / dashboard / rolling ในหน้าเว็บ
 - เพิ่ม: ตัด surveillance, `no_growth`, รองรับวันที่ พ.ศ., log ค่าที่ map ไม่ได้, ยาที่ไม่อยู่ใน reference ไม่หาย (ไปอยู่ class "Other")
 - แก้: กรอง Gram stain ด้วยตัวอักษร `.`/ช่องว่าง ใช้กับ **โค้ดเชื้อ** เท่านั้น
   (ตัวเดิม fallback ไปใช้กับชื่อเชื้อเมื่อไม่มีโค้ด -> ตัดทุกเชื้อที่ชื่อมีช่องว่าง) · %S ปัดครึ่งขึ้น (เดิม `round()` ปัดครึ่งเข้าหาเลขคู่)
@@ -114,6 +130,8 @@ antibiogram_m39/
 - รองรับไฟล์แบบ **1 แถว = 1 isolate, ยาเป็นคอลัมน์** (แบบ WHONET/MLAB) — ถ้าข้อมูลใหม่เป็น 1 แถว = 1 ยา ต้องเพิ่มขั้น pivot
 - การ join กับไฟล์ admission ใช้ **เฉพาะตัวเลขใน HN** (ถ้ายาว ≥ 10 หลักตัด 2 หลักหน้า — กติกาเดิมของเลิดสิน)
 - dedup ทำภายในขอบเขตที่กรองแล้ว (เช่น sheet Blood = first isolate ของผู้ป่วยในกลุ่ม Blood)
+- เมื่อ map `affiliated_hospital`: นับผู้ป่วยแยกตามโรงพยาบาล (HN ซ้ำกันข้ามโรงพยาบาล = คนละคน)
+  แต่ไฟล์ admission **ยัง join ด้วย HN อย่างเดียว** — ถ้าไฟล์ admission มีหลายโรงพยาบาลที่ HN ชนกัน CAI/HAI อาจผิด
 
 ```bash
 pip install -r requirements.txt

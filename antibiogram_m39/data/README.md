@@ -1,6 +1,6 @@
 # วางไฟล์ข้อมูลดิบไว้ที่นี่ (ไม่ถูก commit — ดู .gitignore)
 
-ตั้งชื่อแบบ AMASS แล้วรัน `run_antibiogram.bat` (หรือ `python run_antibiogram.py`) ได้เลย:
+ตั้งชื่อแบบ AMASS แล้วเปิด `run_antibiogram_app.bat` (หน้าเว็บเลือก specimen/ward/โรงพยาบาล) หรือรัน `run_antibiogram.bat` (หรือ `python run_antibiogram.py`) ได้เลย:
 
 | ไฟล์ | จำเป็น | เนื้อหา |
 |---|---|---|

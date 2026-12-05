@@ -250,10 +250,12 @@ def to_publish_excel(
     return buffer.getvalue()
 
 
-def to_publish_workbook(sections, classes_path: Path = CLASSES_PATH) -> bytes:
+def to_publish_workbook(sections, classes_path: Path = CLASSES_PATH,
+                        title: str = "Percentage of susceptible bacteria") -> bytes:
     """ไฟล์เดียวหลาย sheet (เหมือนไฟล์ publish ที่มีหลายขอบเขต).
 
     sections = [(sheet_name, Result, scope_label)] — sheet แรกถือเป็นขอบเขตหลัก
+    title = หัวตารางแถวแรกของทุก sheet (หน้าเว็บใส่ชื่อโรงพยาบาลนำหน้า)
     เพิ่ม sheet "MDR" (ของขอบเขตหลัก) และ "Details" (long form ทุกขอบเขต ไว้ตรวจสอบ/ทำ dashboard).
     """
     classes = _load_classes(classes_path)
@@ -262,7 +264,7 @@ def to_publish_workbook(sections, classes_path: Path = CLASSES_PATH) -> bytes:
     details = []
     for name, res, scope in sections:
         ws = wb.create_sheet(name[:31])
-        _write_publish_sheet(ws, res.long_form, res.drug_name, res.totals, classes,
+        _write_publish_sheet(ws, res.long_form, res.drug_name, res.totals, classes, title=title,
                              scope=scope, date_range=res.date_range, subsets=res.subsets)
         d = res.long_form.copy()
         d.insert(0, "scope", scope)

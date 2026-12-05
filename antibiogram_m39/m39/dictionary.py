@@ -4,7 +4,8 @@
 คอลัมน์ B = ชื่อในไฟล์ของผู้ใช้ — ค่าหนึ่งมีได้หลายชื่อโดยเพิ่มแถว):
 
     dictionary_for_microbiology_data.xlsx
-        variables   : ชื่อคอลัมน์ (hospital_number, specimen_collection_date, organismname, ...)
+        variables   : ชื่อคอลัมน์ (hospital_number, specimen_collection_date, organismname, ...,
+                      affiliated_hospital = โรงพยาบาลในสังกัด/หน่วยส่งตรวจ — ค่าใช้ตามที่อยู่ในไฟล์)
         antibiotics : ชื่อคอลัมน์ผลยา -> ชื่อยามาตรฐาน
         organisms   : ค่าชื่อ/โค้ดเชื้อ -> ชื่อเชื้อมาตรฐาน (no_growth / exclude = ตัดทิ้ง)
         specimens   : ค่าสิ่งส่งตรวจ -> กลุ่ม specimen
@@ -38,6 +39,7 @@ MICRO_VARIABLES = {
     "organism_code": "organism_code",
     "ward": "ward",
     "date_of_admission": "admit_datetime",
+    "affiliated_hospital": "hospital",
 }
 MICRO_REQUIRED = ["hospital_number", "specimen_collection_date", "organismname"]
 
@@ -190,6 +192,9 @@ class MicroDictionary:
             out[f"{field}_raw"] = raw
             out[f"{field}_matched"] = mapped.notna()
             out[field] = mapped.where(mapped.notna(), raw)
+        # โรงพยาบาลในสังกัด: ไม่มี sheet แปลงค่า — ใช้ค่าในไฟล์ (ตัดช่องว่างซ้ำ/หัวท้าย)
+        if "hospital" in out.columns:
+            out["hospital"] = out["hospital"].map(lambda v: None if _blank(v) else " ".join(str(v).split()))
 
         unknown = []
         for drug in ab_cols:

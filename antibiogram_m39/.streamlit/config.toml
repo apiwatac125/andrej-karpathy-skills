@@ -1,0 +1,14 @@
+# ตั้งค่าหน้าเว็บ (อ่านเมื่อเปิดจากโฟลเดอร์นี้ — run_antibiogram_app.bat ทำให้เอง)
+[server]
+# เปิดได้เฉพาะเครื่องนี้ ข้อมูลผู้ป่วยไม่ออกไปเครือข่าย (PDPA)
+address = "localhost"
+# ไม่ถามอีเมลตอนเปิดครั้งแรก
+showEmailPrompt = false
+
+[browser]
+# ไม่ส่งสถิติการใช้งานให้ Streamlit
+gatherUsageStats = false
+
+[client]
+# ซ่อนปุ่ม Deploy/เมนูนักพัฒนา (กันเผลอนำหน้าเว็บที่มีข้อมูลผู้ป่วยขึ้นอินเทอร์เน็ต)
+toolbarMode = "viewer"
