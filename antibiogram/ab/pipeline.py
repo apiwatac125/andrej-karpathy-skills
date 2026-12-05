@@ -1,7 +1,8 @@
 """Pipeline หลักของโปรแกรม — ใช้ร่วมกันทั้งหน้าจอ Streamlit และ CLI.
 
 ลำดับ: map -> กรอง gram-stain -> กรองไม่มี AST -> normalize ชื่อเชื้อ ->
-รวมกลุ่ม (CoNS) -> ตัด surveillance -> แก้ผลรายตัวตาม CLSI (iMLSB, MRS) -> join HIS (CAI/HAI) ->
+ตัด exclude (เชื้อรา/ยังระบุไม่ได้) -> รวมกลุ่ม (CoNS) -> ตัด surveillance -> แจ้งเตือนเชื้อ ->
+แก้ผลรายตัวตาม CLSI (iMLSB, MRS) -> join HIS (CAI/HAI) ->
 filter -> dedup -> rollup -> แถวย่อย (MRSA/MSSA, S. epidermidis) -> antibiogram.
 """
 
@@ -11,7 +12,7 @@ from dataclasses import dataclass, field
 
 import pandas as pd
 
-from . import (antibiogram, classify, clean, corrections, dedup, dictionary, grouping,
+from . import (alerts, antibiogram, classify, clean, corrections, dedup, dictionary, grouping,
                his_join, intrinsic, loader, mapping, mdr, rollup, specimen_group,
                subsets, suppress)
 
@@ -37,6 +38,11 @@ def date_range_str(df: pd.DataFrame, col: str = "collect_datetime") -> str:
         return ""
     lo, hi = s.min(), s.max()
     return f"{lo.day} {lo:%B %Y} – {hi.day} {hi:%B %Y}"
+
+
+def notices(steps: dict) -> list[tuple[str, str]]:
+    """ข้อความแจ้งเตือน/สรุปการแก้ผลจาก steps — [(ระดับ "info"/"warning", ข้อความ)] สำหรับหน้าจอ/CLI."""
+    return alerts.messages(steps) + corrections.messages(steps)
 
 
 def prepare(
@@ -82,6 +88,9 @@ def prepare(
     org_dict = dictionary.load_organism_dictionary()
     std["organism_raw"] = std["organism"]
     std["organism"] = std["organism"].map(lambda v: org_dict.normalize(v) if pd.notna(v) else v)
+    # เชื้อที่ dictionary ตั้งเป็น exclude (เชื้อรา/ยีสต์, ยังระบุเชื้อไม่ได้) -> ตัดออก
+    std = std[std["organism"] != dictionary.EXCLUDE]
+    steps["after_exclude_filter"] = len(std)
     std = grouping.apply_groups(std, organism_field="organism")
 
     # จัดกลุ่มสิ่งส่งตรวจ: CSOURCE_A ดิบ -> กลุ่ม (config/specimens.csv) · ไม่มีใน dict = คงชื่อเดิม
@@ -93,6 +102,7 @@ def prepare(
         std = std[~std["specimen"].isin(excluded)]
         steps["after_surveillance_filter"] = len(std)
 
+    steps.update(alerts.counts(std))   # เชื้อที่ต้องตรวจสอบ (config/organism_alerts.csv)
     # แก้ผลรายตัวตาม CLSI (iMLSB -> clindamycin R, MRS -> beta-lactam R) ก่อนคิด %S (M39 ข้อ 3.7)
     std, fixes = corrections.apply(std, ab_cols, conditions)
     steps.update(fixes)

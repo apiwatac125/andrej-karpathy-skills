@@ -15,7 +15,7 @@ from pathlib import Path
 import pandas as pd
 
 from ab import config as cfg
-from ab import corrections, export, pipeline
+from ab import export, pipeline
 
 HERE = Path(__file__).resolve().parent
 
@@ -99,7 +99,7 @@ def main():
                                        date_range=res.date_range, mdr_df=res.mdr,
                                        subsets=res.subsets)
         if label == "ALL":
-            for level, msg in corrections.messages(res.steps):
+            for level, msg in pipeline.notices(res.steps):
                 print(("⚠ " if level == "warning" else "  ") + msg)
         fp = out_dir / f"antibiogram_{label}.xlsx"
         fp.write_bytes(data)

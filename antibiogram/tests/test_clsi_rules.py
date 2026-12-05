@@ -59,7 +59,7 @@ def test_intrinsic_from_appendix_b():
     assert t.is_intrinsic("Enterococcus casseliflavus", "Vancomycin")
     assert t.is_intrinsic("Stenotrophomonas maltophilia", "Tetracycline")
     assert t.is_intrinsic("Staphylococcus aureus (MRSA)", "Meropenem")    # B3 NOTE 2
-    assert t.is_intrinsic("Burkholderia cepacia", "Colistin")             # ชื่อใน organisms.csv = B. cepacia complex
+    assert t.is_intrinsic("Burkholderia cepacia complex", "Colistin")     # B. cepacia รวมชื่อเป็น complex แล้ว
     assert not t.is_intrinsic("Acinetobacter species", "Ampicillin")      # App B มีแค่ A. baumannii complex
 
 

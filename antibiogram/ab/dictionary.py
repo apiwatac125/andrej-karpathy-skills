@@ -1,7 +1,9 @@
 """Dictionary แปลงชื่อเชื้อ/ยา จากที่เจอในไฟล์ ให้เป็นชื่อมาตรฐาน.
 
-ไฟล์ dictionary เป็น CSV 2 คอลัมน์: raw_name, standard_name
+ไฟล์ dictionary เป็น CSV: raw_name, standard_name (organisms.csv มีคอลัมน์ note บอกที่มาของชื่อด้วย)
 การจับคู่ทำแบบ normalize (ตัดช่องว่าง + ตัวพิมพ์ใหญ่) เพื่อกันความต่างเล็กน้อย.
+ชื่อเชื้อเดียวกันที่แลปเขียนหลายแบบต้องชี้ไปชื่อเดียว (ไม่งั้นการตัด isolate ซ้ำต่อผู้ป่วยจะแยกนับ)
+standard_name = "exclude" -> ตัดออกจากการวิเคราะห์ (เชื้อรา/ยีสต์, ยังระบุเชื้อไม่ได้)
 """
 
 from __future__ import annotations
@@ -13,6 +15,7 @@ import pandas as pd
 CONFIG_DIR = Path(__file__).resolve().parent.parent / "config"
 ORGANISMS_PATH = CONFIG_DIR / "organisms.csv"
 ANTIBIOTICS_PATH = CONFIG_DIR / "antibiotics.csv"
+EXCLUDE = "exclude"       # เป็นเชื้อแต่ไม่ใช้ทำ antibiogram (เชื้อรา/ยีสต์, ยังระบุเชื้อไม่ได้)
 
 
 def _normalize(name: str) -> str:

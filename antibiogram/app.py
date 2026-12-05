@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-from ab import config, corrections, export, loader, mapping, pipeline
+from ab import config, export, loader, mapping, pipeline
 
 st.set_page_config(page_title="Antibiogram (CLSI M39)", layout="wide")
 st.title("🧫 Antibiogram Generator (CLSI M39)")
@@ -121,8 +121,10 @@ std_df, steps = pipeline.prepare(
     his_df=his_raw, his_hn_col=his_hn_col, his_admit_col=his_admit_col, his_an_col=his_an_col,
 )
 st.info(f"culture {steps.get('after_culture_filter', 0):,} → มีผล AST {steps.get('after_ast_filter', 0):,} isolates"
-        + (f" · จับคู่ admit จาก HIS ได้ {steps['admit_matched']:,}" if "admit_matched" in steps else ""))
-for level, msg in corrections.messages(steps):
+        + (f" · จับคู่ admit จาก HIS ได้ {steps['admit_matched']:,}" if "admit_matched" in steps else "")
+        + (f" · ตัดเชื้อรา/ยังระบุเชื้อไม่ได้ {steps['after_ast_filter'] - steps['after_exclude_filter']:,}"
+           if steps.get("after_ast_filter", 0) > steps.get("after_exclude_filter", 0) else ""))
+for level, msg in pipeline.notices(steps):
     (st.warning if level == "warning" else st.caption)(msg)
 
 # --- 4. Filters -----------------------------------------------------------

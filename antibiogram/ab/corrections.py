@@ -18,13 +18,13 @@ from pathlib import Path
 import pandas as pd
 
 from . import dictionary
+from .rollup import load_rollup_groups
 
 CLASSES_PATH = Path(__file__).resolve().parent.parent / "config" / "antibiotic_classes.csv"
 BETA_LACTAM_CLASSES = {"Penicillin", "Cephalosporins", "β-lactam/β-lactamase inhibitor", "Carbapenem"}
 MR_DRUGS = ("Oxacillin", "Cefoxitin")
 ICR_MARKERS = ("IMLS", "INDUCIBLE")
-CLINDA_CHECK = ("Streptococcus pneumoniae", "Streptococcus pyogenes (Strep. group A)",
-                "Streptococcus agalactiae (Strep. Group B)", "Streptococcus dysgalactiae")
+CLINDA_CHECK_GROUPS = ("Beta-hemolytic Streptococci",)   # กลุ่มใน config/rollup_groups.csv
 
 
 def _norm(v) -> str:
@@ -95,7 +95,9 @@ def apply(std: pd.DataFrame, ab_cols: list[str], conditions: dict) -> tuple[pd.D
 
     # เตือน Ery R / Clinda S (หลังแก้ iMLSB แล้ว)
     org = out["organism"].astype(str)
-    target = _is_staph(org) | org.isin(CLINDA_CHECK)
+    groups = load_rollup_groups()
+    target = (_is_staph(org) | (org == "Streptococcus pneumoniae")
+              | org.map(lambda o: groups.get(o) in CLINDA_CHECK_GROUPS))
     ery_r = pd.Series(False, index=out.index)
     for c in drug_columns(out, ab_cols, ("Erythromycin",)):
         ery_r |= _is(out[c], sets["R"])

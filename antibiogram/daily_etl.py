@@ -25,7 +25,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from ab import config as cfg, corrections, loader, pipeline, rolling
+from ab import config as cfg, loader, pipeline, rolling
 
 HERE = Path(__file__).resolve().parent
 # คอลัมน์ที่ห้ามหลุดออกไปใน output (กันพลาด)
@@ -299,7 +299,7 @@ def run(dbf_dir, profile, conditions, out, his_dir=None, encoding="cp874",
 
     std, steps = pipeline.prepare(raw, profile["col_map"], profile["ab_cols"], conditions,
                                   his_df=his, **his_kw)
-    for level, msg in corrections.messages(steps):
+    for level, msg in pipeline.notices(steps):
         print(("⚠ " if level == "warning" else "") + msg)
     # นอกช่วง qr1020 หา admission ไม่เจอ -> classify ตีเป็น CAI (missing_admit_as) หมด
     # (เคยทำให้ตาราง CAI ปี 2023-2025 = All ทุกตัว) -> ไม่ให้ isolate พวกนี้เข้ากลุ่ม CAI/HAI

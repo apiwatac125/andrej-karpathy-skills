@@ -81,6 +81,19 @@ python cli.py --micro ATB.xlsx --his HIS.csv --split --paired \
 - หมายเหตุใต้ตาราง publish ขึ้นตามที่มีในตาราง: Colistin = %I, R = intrinsic, HL gentamicin,
   amikacin urine-only, Salmonella/Shigella, MRSA/MSSA, CoNS แยกชนิด
 
+### ชื่อเชื้อ (เทสต์: `python tests/test_organisms.py`)
+- **1 เชื้อ = 1 ชื่อ** ใน `config/organisms.csv` (ทั้งโค้ดและชื่อที่แลปเขียน) ก่อนตัด isolate ซ้ำต่อผู้ป่วย —
+  รวมแล้ว: *Aeromonas hydrophila complex* (hydrophila / complex / ssp), *A. caviae complex*,
+  *A. veronii* (รวม bv veronii), *Streptococcus mitis group* (mitis / mitis/oralis), *Burkholderia cepacia complex*,
+  *Pseudomonas putida group*, *S. capitis*, *S. hominis* (รวม ssp), *Streptococcus viridans group*,
+  *Beta-hemolytic Streptococci* — คอลัมน์ `note` บอกชื่อเดิม
+- Streptococcus ที่ < 30 รวมเป็น **Streptococcus viridans group** หรือ **Beta-hemolytic Streptococci**
+  (สมาชิกตาม M100-Ed36 Table 2H-1/2H-2 comment 4: S. anginosus group = viridans) แทน "Streptococcus species"
+  — `config/rollup_groups.csv`
+- `standard_name = exclude` → ตัดออก: เชื้อรา/ยีสต์ และ Unidentified GPB/GPC (`steps["after_exclude_filter"]`)
+- "S. aureus complex (S.argenteus)" นับเป็น **S. argenteus** (ไม่ใช่ S. aureus / MRSA) และมี**แจ้งเตือน**
+  บนหน้าจอ / CLI / daily ETL — ตั้งเชื้อที่ต้องเตือนได้ที่ `config/organism_alerts.csv`
+
 ## สิ่งที่จะยืนยันหลังได้ไฟล์จริง
 - รูปแบบวันที่/เวลา (มีเวลาด้วยไหม เพื่อคำนวณ 48 ชม. แม่นยำ)
 - ค่าผลจริงเป็น S/I/R หรือรูปแบบอื่น
