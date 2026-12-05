@@ -25,7 +25,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from ab import config as cfg, loader, pipeline, rolling
+from ab import config as cfg, dictionary, loader, pipeline, rolling
 
 HERE = Path(__file__).resolve().parent
 # คอลัมน์ที่ห้ามหลุดออกไปใน output (กันพลาด)
@@ -103,6 +103,20 @@ def _emit(res, period, stratum_type, stratum, rows: list[dict]):
         })
 
 
+def _load_specimen_only_drugs() -> dict:
+    """ยาที่รายงานเฉพาะบางกลุ่มสิ่งส่งตรวจ (config/specimen_only_drugs.csv).
+
+    คืน {ชื่อยามาตรฐาน: ชื่อกลุ่ม specimen} เช่น {'Nitrofurantoin': 'Urine'}.
+    ยาเหล่านี้จะถูกคิด %S เฉพาะ stratum ของกลุ่มนั้น กลุ่มอื่น (All/CAI/HAI/specimen อื่น) ไม่คิด.
+    """
+    p = HERE / "config" / "specimen_only_drugs.csv"
+    if not p.exists():
+        return {}
+    df = pd.read_csv(p, dtype=str).fillna("")
+    return {r["drug"].strip(): r["specimen_group"].strip()
+            for _, r in df.iterrows() if r["drug"].strip() and r["specimen_group"].strip()}
+
+
 def build_summary(std: pd.DataFrame, ab_cols: list[str], conditions: dict,
                   rolling_months: int = 12, by_specimen: bool = True,
                   by_origin: bool = True) -> pd.DataFrame:
@@ -129,18 +143,31 @@ def build_summary(std: pd.DataFrame, ab_cols: list[str], conditions: dict,
     g_end = rolling.data_end(std)
     g_start = g_end - pd.DateOffset(months=rolling_months) if g_end is not None else None
 
+    # ยาที่รายงานเฉพาะบางกลุ่ม specimen (เช่น Nitrofurantoin -> เฉพาะ Urine)
+    restrict = _load_specimen_only_drugs()
+    abx = dictionary.load_antibiotic_dictionary()
+    # code -> กลุ่มที่อนุญาต (เฉพาะ ab_cols ที่ชื่อมาตรฐานอยู่ใน restrict)
+    restrict_codes = {c: restrict[abx.normalize(c)] for c in ab_cols if abx.normalize(c) in restrict}
+
+    def cols_for(st_type, st_name):
+        if not restrict_codes:
+            return ab_cols
+        return [c for c in ab_cols
+                if c not in restrict_codes or (st_type == "specimen" and st_name == restrict_codes[c])]
+
     rows: list[dict] = []
     for st_type, st_name, sub in strata:
         if sub.empty:
             continue
+        cols = cols_for(st_type, st_name)
         dt = pd.to_datetime(sub["collect_datetime"], errors="coerce")
         sub_years = sorted({int(y) for y in dt.dropna().dt.year.unique()})
         for y in sub_years:   # ปีที่กลุ่มนี้มีข้อมูล -> หน้าต่างรายปีไม่ว่างแน่นอน
-            _emit(rolling.annual(sub, ab_cols, conditions, year=y),
+            _emit(rolling.annual(sub, cols, conditions, year=y),
                   str(y), st_type, st_name, rows)
         # กลุ่มที่ไม่มี isolate ในหน้าต่าง -> ไม่มีแถว rolling
         if g_end is not None and not rolling._window(sub, g_start, g_end).empty:
-            _emit(rolling.rolling(sub, ab_cols, conditions, end=g_end, months=rolling_months),
+            _emit(rolling.rolling(sub, cols, conditions, end=g_end, months=rolling_months),
                   f"rolling{rolling_months}m", st_type, st_name, rows)
 
     df = pd.DataFrame(rows, columns=OUT_COLS)
