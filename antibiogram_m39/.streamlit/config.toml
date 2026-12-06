@@ -23,25 +23,25 @@ showWidgetBorder = true
 baseRadius = "6px"
 buttonRadius = "6px"
 baseFontSize = 16
-# ฟอนต์เดียวทั้งไทยและอังกฤษ (IBM Plex Sans Thai, OFL — static/fonts/OFL.txt)
-font = "'IBM Plex Sans Thai', sans-serif"
-headingFont = "'IBM Plex Sans Thai', sans-serif"
+# ฟอนต์เดียวทั้งไทย (แบบมีหัว) และอังกฤษ (IBM Plex Sans Thai Looped, OFL — static/fonts/OFL.txt)
+font = "'IBM Plex Sans Thai Looped', sans-serif"
+headingFont = "'IBM Plex Sans Thai Looped', sans-serif"
 headingFontSizes = ["1.75rem", "1.375rem", "1.1875rem", "1rem", "0.875rem", "0.875rem"]
 headingFontWeights = [600, 600, 600, 600, 500, 500]
 
 [[theme.fontFaces]]
-family = "IBM Plex Sans Thai"
-url = "app/static/fonts/IBMPlexSansThai-Regular.woff2"
+family = "IBM Plex Sans Thai Looped"
+url = "app/static/fonts/IBMPlexSansThaiLooped-Regular.woff2"
 weight = 400
 
 [[theme.fontFaces]]
-family = "IBM Plex Sans Thai"
-url = "app/static/fonts/IBMPlexSansThai-Medium.woff2"
+family = "IBM Plex Sans Thai Looped"
+url = "app/static/fonts/IBMPlexSansThaiLooped-Medium.woff2"
 weight = 500
 
 [[theme.fontFaces]]
-family = "IBM Plex Sans Thai"
-url = "app/static/fonts/IBMPlexSansThai-SemiBold.woff2"
+family = "IBM Plex Sans Thai Looped"
+url = "app/static/fonts/IBMPlexSansThaiLooped-SemiBold.woff2"
 weight = 600
 
 [theme.light]

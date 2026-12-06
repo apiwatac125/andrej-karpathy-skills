@@ -1,5 +1,5 @@
 /* Hallmark · shape: app screen · genre: modern-minimal · theme: Cobalt (deal: manual) · redesign: full · scope: app
- * faces: IBM Plex Sans Thai 400/500/600 alone (Thai and Latin in one family, self-hosted) · nav: kept (one Streamlit page, no sidebar)
+ * faces: IBM Plex Sans Thai Looped 400/500/600 alone (Thai and Latin in one family, self-hosted) · nav: kept (one Streamlit page, no sidebar)
  * signature: the %S preview, banded like the published sheet · states: no data file, dictionary error, reading, building, stale result, built
  * axes: light+dark/grotesk-sans/cool · posture: restrained · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S3 R5 V3 · weakest: S, a three-step form any tool could have; the banded preview of the real sheet carries the specificity */
@@ -15,7 +15,7 @@
   --color-accent: #0462d3;
   --color-accent-wash: color-mix(in srgb, #0462d3 25%, transparent);
   --color-focus: #0462d3;
-  --font-body: "IBM Plex Sans Thai", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans Thai Looped", system-ui, sans-serif;
   --container: 76rem;
 }
 

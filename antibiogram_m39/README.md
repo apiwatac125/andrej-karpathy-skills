@@ -52,7 +52,7 @@ data/                                  data/
 - โหมดสว่าง/มืด: เมนู ⋮ มุมขวาบน → **System** (ตามเครื่อง, ค่าเริ่มต้น) / **Light** / **Dark**
 - หน้าตา: สีตั้งใน `.streamlit/config.toml` (`[theme.light]` / `[theme.dark]`), ฟอนต์/ขนาดใน `[theme]`;
   `static/app.css` อิงสีตัวอักษรของ theme (สีตายตัวมีแค่ฟ้าของเส้นโฟกัส) จึงแก้สีที่ config ที่เดียว
-  ฟอนต์ IBM Plex Sans Thai (ไทย+อังกฤษในฟอนต์เดียว, สัญญาอนุญาต OFL) อยู่ใน `static/fonts/` เสิร์ฟจากเครื่องเอง
+  ฟอนต์ IBM Plex Sans Thai Looped (ไทยแบบมีหัว อ่านง่าย + อังกฤษในฟอนต์เดียว, สัญญาอนุญาต OFL) อยู่ใน `static/fonts/` เสิร์ฟจากเครื่องเอง
   ไม่โหลดจากอินเทอร์เน็ต · ตารางตัวอย่างหลังสร้างไฟล์ใช้สีแบนด์ %S เดียวกับไฟล์ publish
 
 ```bash
@@ -132,7 +132,7 @@ python run_antibiogram.py --micro ATB_H1.xlsx ATB_H2.xlsx   # หลายไฟ
 antibiogram_m39/
 ├── app.py                      # หน้าเว็บในเครื่อง (Streamlit) — เปิดด้วย run_antibiogram_app.bat
 ├── .streamlit/config.toml      # ผูกหน้าเว็บไว้ที่ localhost + theme สว่าง/มืด
-├── static/                     # app.css (layout + สีที่อิง theme) + fonts/ (IBM Plex Sans Thai, OFL)
+├── static/                     # app.css (layout + สีที่อิง theme) + fonts/ (IBM Plex Sans Thai Looped, OFL)
 ├── run_antibiogram.py / .bat   # ตัวรันไม่มีหน้าจอ (แบบ AMASS อ่านจาก data/)
 ├── settings.yaml               # กติกาการวิเคราะห์ (M39)
 ├── dictionaries/               # ★ ผู้ใช้แก้ที่นี่ (Excel แบบ AMASS)
