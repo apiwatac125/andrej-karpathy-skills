@@ -3,7 +3,7 @@
 
 เปิด: ดับเบิลคลิก run_antibiogram_app.bat (หรือ python -m streamlit run app.py)
 ข้อมูลไม่ออกนอกเครื่อง — .streamlit/config.toml ผูกหน้าเว็บไว้ที่ localhost
-หน้าตา: สี/ฟอนต์ใน .streamlit/config.toml (theme) + static/app.css (token เดียวกัน)
+หน้าตา: สี/ฟอนต์ใน .streamlit/config.toml ([theme.light] / [theme.dark] — สลับที่เมนู ⋮) + static/app.css
 """
 
 from __future__ import annotations

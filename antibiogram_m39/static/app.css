@@ -1,21 +1,19 @@
 /* Hallmark · shape: app screen · genre: modern-minimal · theme: Cobalt (deal: manual) · redesign: full · scope: app
  * faces: IBM Plex Sans Thai 400/500/600 alone (Thai and Latin in one family, self-hosted) · nav: kept (one Streamlit page, no sidebar)
  * signature: the %S preview, banded like the published sheet · states: no data file, dictionary error, reading, building, stale result, built
- * axes: light/grotesk-sans/cool · posture: restrained · contrast: pass · v2.0.0 */
+ * axes: light+dark/grotesk-sans/cool · posture: restrained · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S3 R5 V3 · weakest: S, a three-step form any tool could have; the banded preview of the real sheet carries the specificity */
-/* Hallmark · waive 48 · Streamlit's own theme reads hex literals from .streamlit/config.toml; they mirror the tokens below */
+/* Hallmark · waive 48 · Streamlit's own theme reads hex literals from .streamlit/config.toml ([theme.light] / [theme.dark]) */
 /* Hallmark · waive 10 · the scope label inside the workbook joins fields with a middle dot; it is the export's text, shown as found */
 /* impeccable · mode: operate · restrained colour, one family, fixed rem scale, motion only from Streamlit's own states */
 
 :root {
-  --color-paper: #f8fbfe;
-  --color-paper-2: #eff3f8;
-  --color-ink: #111825;
-  --color-muted: #5d646e;
-  --color-rule: #dadee4;
-  --color-rule-2: #c2c8cf;
+  /* โหมดสว่าง/มืดสลับจากเมนูโดยไม่รันสคริปต์ใหม่ -> สีอิงสีตัวอักษรของ theme (currentColor) ไม่ตายตัว
+     (contrast ของ muted: สว่าง 5.3:1, มืด 6.5:1; เบราว์เซอร์เก่าที่ไม่มี color-mix ได้สีตัวอักษรเต็มแทน) */
+  --color-muted: color-mix(in srgb, currentColor 64%, transparent);
+  --color-rule-2: color-mix(in srgb, currentColor 30%, transparent);
   --color-accent: #0462d3;
-  --color-accent-wash: #e3f0ff;
+  --color-accent-wash: color-mix(in srgb, #0462d3 25%, transparent);
   --color-focus: #0462d3;
   --font-body: "IBM Plex Sans Thai", system-ui, sans-serif;
   --container: 76rem;
@@ -33,7 +31,6 @@ html {
 
 ::selection {
   background: var(--color-accent-wash);
-  color: var(--color-ink);
 }
 
 a:focus-visible,
@@ -56,7 +53,6 @@ button:focus-visible {
   margin: 0 0 0.5rem;
   padding: 0;
   font-family: var(--font-body);
-  color: var(--color-ink);
 }
 
 .facts dt {
@@ -99,5 +95,4 @@ button:focus-visible {
 
 .legend b {
   font-weight: 600;
-  color: var(--color-ink);
 }

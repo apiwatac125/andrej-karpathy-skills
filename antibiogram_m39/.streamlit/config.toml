@@ -15,18 +15,10 @@ gatherUsageStats = false
 # ซ่อนปุ่ม Deploy/เมนูนักพัฒนา (กันเผลอนำหน้าเว็บที่มีข้อมูลผู้ป่วยขึ้นอินเทอร์เน็ต)
 toolbarMode = "viewer"
 
-# หน้าตา: สีและฟอนต์ตรงกับ token ใน static/app.css (แก้คู่กัน)
+# หน้าตา: ฟอนต์/ขนาดใช้ร่วมกัน สีแยกโหมดสว่าง [theme.light] / มืด [theme.dark]
+# ผู้ใช้สลับได้ที่เมนู ⋮ มุมขวาบน -> System / Light / Dark (เริ่มต้น = ตามเครื่อง)
+# static/app.css อิงสีตัวอักษรของ theme นี้ (สีตายตัวมีแค่ฟ้าของเส้นโฟกัส) จึงไม่ต้องแก้คู่กัน
 [theme]
-base = "light"
-primaryColor = "#0462d3"
-backgroundColor = "#f8fbfe"
-secondaryBackgroundColor = "#eff3f8"
-textColor = "#111825"
-borderColor = "#c2c8cf"
-linkColor = "#0462d3"
-codeBackgroundColor = "#eff3f8"
-dataframeBorderColor = "#dadee4"
-dataframeHeaderBackgroundColor = "#eff3f8"
 showWidgetBorder = true
 baseRadius = "6px"
 buttonRadius = "6px"
@@ -51,3 +43,25 @@ weight = 500
 family = "IBM Plex Sans Thai"
 url = "app/static/fonts/IBMPlexSansThai-SemiBold.woff2"
 weight = 600
+
+[theme.light]
+primaryColor = "#0462d3"
+backgroundColor = "#f8fbfe"
+secondaryBackgroundColor = "#eff3f8"
+textColor = "#111825"
+borderColor = "#c2c8cf"
+linkColor = "#0462d3"
+codeBackgroundColor = "#eff3f8"
+dataframeBorderColor = "#dadee4"
+dataframeHeaderBackgroundColor = "#eff3f8"
+
+[theme.dark]
+primaryColor = "#156cdd"
+backgroundColor = "#121823"
+secondaryBackgroundColor = "#1e2532"
+textColor = "#e3e8ee"
+borderColor = "#464e58"
+linkColor = "#75b4ff"
+codeBackgroundColor = "#1e2532"
+dataframeBorderColor = "#2f3640"
+dataframeHeaderBackgroundColor = "#1e2532"
