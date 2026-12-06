@@ -44,6 +44,7 @@ def test_select_and_build(workdir):
     with_hospitals(syn.micro_data()).to_csv(workdir / "data" / "microbiology_data.csv", index=False)
     at = AppTest.from_file(APP, default_timeout=60).run()
     assert not at.exception
+    assert any(c.value.startswith("© 2026") and "สงวนลิขสิทธิ์" in c.value for c in at.caption)
 
     # ตัวเลือกมาจากข้อมูลในไฟล์
     assert at.multiselect(key="pick_specimen").options == ["Blood (86)", "Urine (35)"]

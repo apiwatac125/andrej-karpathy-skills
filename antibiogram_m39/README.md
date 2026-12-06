@@ -130,6 +130,7 @@ python run_antibiogram.py --micro ATB_H1.xlsx ATB_H2.xlsx   # หลายไฟ
 ## โครงสร้าง
 ```
 antibiogram_m39/
+├── LICENSE / NOTICE.md         # ลิขสิทธิ์ (สงวนสิทธิ์) + ส่วนประกอบของผู้อื่น
 ├── app.py                      # หน้าเว็บในเครื่อง (Streamlit) — เปิดด้วย run_antibiogram_app.bat
 ├── .streamlit/config.toml      # ผูกหน้าเว็บไว้ที่ localhost + theme สว่าง/มืด
 ├── static/                     # app.css (layout + สีที่อิง theme) + fonts/ (IBM Plex Sans Thai Looped, OFL)
@@ -169,3 +170,8 @@ antibiogram_m39/
 pip install -r requirements.txt
 python -m pytest -q tests
 ```
+
+## ลิขสิทธิ์และเงื่อนไขการใช้
+Copyright © 2026 นาย อภิวัฒน์ พรศิริวัฒนากุล · **สงวนลิขสิทธิ์ทั้งหมด** — ใช้ ทำซ้ำ หรือแจกจ่ายต้องได้รับอนุญาตเป็นลายลักษณ์อักษร
+ดูเงื่อนไขเต็มที่ [LICENSE](LICENSE) และส่วนประกอบของผู้อื่น (ฟอนต์ OFL, ไลบรารี Python, เนื้อหาจาก CLSI) ที่ [NOTICE.md](NOTICE.md)
+ผลจากโปรแกรมใช้ประกอบการตัดสินใจ ต้องให้ผู้เชี่ยวชาญตรวจทานก่อนเผยแพร่หรือนำไปใช้

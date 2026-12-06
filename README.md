@@ -169,3 +169,5 @@ The goal is reducing costly mistakes on non-trivial work, not slowing down simpl
 ## License
 
 MIT
+
+ยกเว้นโฟลเดอร์ `antibiogram_m39/` ซึ่งสงวนลิขสิทธิ์ทั้งหมด (All rights reserved) — ดู [antibiogram_m39/LICENSE](antibiogram_m39/LICENSE)

@@ -1,0 +1,42 @@
+Antibiogram M39
+Copyright © 2026 นาย อภิวัฒน์ พรศิริวัฒนากุล
+สงวนลิขสิทธิ์ทั้งหมด (All rights reserved)
+
+ภาษาไทย
+-------
+1. โปรแกรมนี้ คือทุกไฟล์ในโฟลเดอร์ antibiogram_m39/ ได้แก่ โค้ด, dictionary ตัวอย่าง,
+   ตารางใน reference/, เอกสาร และหน้าตาของโปรแกรม เป็นลิขสิทธิ์ของผู้พัฒนาข้างต้น
+   ตามพระราชบัญญัติลิขสิทธิ์ พ.ศ. 2537
+2. ห้ามทำซ้ำ ดัดแปลง เผยแพร่ แจกจ่าย หรือใช้ในเชิงพาณิชย์ ไม่ว่าทั้งหมดหรือบางส่วน
+   เว้นแต่ได้รับอนุญาตเป็นลายลักษณ์อักษรจากผู้พัฒนา
+3. หน่วยงานที่ได้รับอนุญาตใช้ได้เฉพาะตามขอบเขตในหนังสืออนุญาต และต้องคงข้อความลิขสิทธิ์นี้ไว้
+   ในทุกสำเนา
+4. ข้อมูลที่หน่วยงานนำเข้า (โฟลเดอร์ data/) และไฟล์ผลลัพธ์ (โฟลเดอร์ output/) เป็นของหน่วยงานนั้น
+   ลิขสิทธิ์นี้ไม่ครอบคลุม
+5. โปรแกรมให้ใช้ "ตามสภาพ" ไม่มีการรับประกันใด ๆ ผู้พัฒนาไม่รับผิดต่อความเสียหายที่เกิดจากการใช้โปรแกรม
+6. ผลจากโปรแกรมใช้ประกอบการตัดสินใจเท่านั้น ไม่ใช่เครื่องมือวินิจฉัยหรือสั่งการรักษา
+   ต้องให้นักจุลชีววิทยา แพทย์โรคติดเชื้อ หรือเภสัชกร ตรวจทานก่อนเผยแพร่หรือนำไปใช้
+7. ส่วนประกอบของผู้อื่น (ฟอนต์, ไลบรารี Python, เนื้อหาที่ถอดจากเอกสาร CLSI) อยู่ภายใต้สัญญาอนุญาต
+   หรือลิขสิทธิ์ของเจ้าของเดิม ดู NOTICE.md — ข้อความนี้ไม่ได้ให้หรือจำกัดสิทธิ์ในส่วนนั้น
+8. สัญญาอนุญาต MIT ใน README หลักของ repository นี้ไม่ครอบคลุมโฟลเดอร์ antibiogram_m39/
+
+English
+-------
+1. This program, meaning every file in the antibiogram_m39/ folder (code, sample dictionaries,
+   the tables in reference/, documentation and user interface), is the copyright of the author
+   named above under the Thai Copyright Act B.E. 2537 (1994).
+2. No part of it may be copied, modified, published, distributed or used commercially without
+   the author's prior written permission.
+3. An organisation granted permission may use the program only within the scope of its
+   permission letter and must keep this notice in every copy.
+4. Data an organisation loads into the program (data/) and the files it produces (output/)
+   belong to that organisation and are not covered by this notice.
+5. The program is provided "as is", without warranty of any kind. The author is not liable for
+   any damage arising from its use.
+6. Results are decision support only, not a diagnostic or prescribing tool. They must be
+   reviewed by a clinical microbiologist, infectious disease physician or pharmacist before
+   they are published or used.
+7. Third-party components (fonts, Python libraries, content derived from CLSI documents) remain
+   under their owners' licences or copyright; see NOTICE.md. This notice neither grants nor
+   restricts rights in them.
+8. The MIT licence in this repository's top-level README does not apply to antibiogram_m39/.
