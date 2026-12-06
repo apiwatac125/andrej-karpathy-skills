@@ -126,4 +126,29 @@ def test_admission_join_uses_hn_and_hospital():
 
     got, warns = origins(syn.HOSPITAL_DICT)                # ไฟล์ admission ไม่มีโรงพยาบาล -> HN อย่างเดียว
     assert got == {"A": "HAI", "B": "HAI"}                 # HN ชนกัน: รพ.B ได้วัน admit ของ รพ.A
-    assert "ไม่มีคอลัมน์ affiliated_hospital" in warns["raw_values"].tolist()
+    assert "ไฟล์ admission ไม่มีคอลัมน์ affiliated_hospital" in warns["raw_values"].tolist()
+
+
+def test_admission_join_warns_on_blank_or_one_sided_hospital():
+    """ช่องโรงพยาบาลว่าง หรือมีชื่อโรงพยาบาลแค่ฝั่งเดียว -> ต้องแจ้งเตือน ไม่ใช่ได้ CAI/HAI ผิดเงียบ ๆ."""
+    micro = pd.DataFrame([{"Patient ID": "1", "Collect Date": "10/03/2568", "Organism Name": "E. coli",
+                           "Sample": "H/C", "Location": "MICU", "MEM (Meropenem)": "Sen", "Hosp": h}
+                          for h in (None, "Branch")])          # รพ.แม่ข่ายเว้นช่องโรงพยาบาลว่าง
+    his = pd.DataFrame([{"PID": "1", "Admit Date": "2025-03-01", "Discharge Date": "2025-03-30",
+                         "AdmitNo": f"AN{i}", "Hosp": h} for i, h in enumerate(("Main", "Branch"))])
+    tmp = Path(tempfile.mkdtemp())
+    hd = dictionary.HospitalDictionary.load(syn.write_dictionary(
+        tmp / "h.xlsx", dict(syn.HOSPITAL_DICT, variables=syn.HOSPITAL_DICT["variables"] + [("affiliated_hospital", "Hosp")])))
+
+    def prepare_with(micro, sheets):
+        md = dictionary.MicroDictionary.load(syn.write_dictionary(tmp / "m.xlsx", sheets))
+        std, _, _, log = pipeline.prepare(micro, load_settings(), md, his, hd)
+        return std, log["warnings"]
+
+    std, warns = prepare_with(micro, HOSP_DICT)
+    assert std["infection_origin"].tolist() == ["CAI", "HAI"]  # แถวว่างจับคู่ "Main" ไม่ได้ ...
+    assert warns["raw_values"].tolist() == ["(ว่าง)"]            # ... แต่ต้องแจ้ง
+
+    # ไฟล์แลปไม่ได้ map โรงพยาบาล แต่ไฟล์ admission มี 2 โรงพยาบาล -> HN อย่างเดียว + แจ้ง
+    _, warns = prepare_with(micro.drop(columns="Hosp"), syn.MICRO_DICT)
+    assert warns["raw_values"].tolist() == ["ไฟล์แลป ไม่มีคอลัมน์ affiliated_hospital"]

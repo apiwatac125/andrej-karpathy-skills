@@ -2,7 +2,9 @@
 
 รัน: python -m pytest -q tests/test_app.py
 """
+import os
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -67,3 +69,34 @@ def test_select_and_build(workdir):
     # เปลี่ยนตัวเลือกหลังสร้าง -> ต้องบอกให้กดสร้างใหม่ (ไม่โชว์ผลเก่า)
     at.multiselect(key="pick_specimen").unselect("Blood").run()
     assert "กด 'สร้าง antibiogram' อีกครั้ง" in at.info[0].value
+
+
+def build(workdir) -> AppTest:
+    with_hospitals(syn.micro_data()).to_csv(workdir / "data" / "microbiology_data.csv", index=False)
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    next(b for b in at.button if b.label == "สร้าง antibiogram").click().run()
+    assert not at.exception
+    return at
+
+
+def test_dictionary_edit_needs_rebuild(workdir):
+    """แก้ dictionary หลังสร้างไฟล์ (ตัวเลือกเหมือนเดิม) -> ผลเก่าใช้ไม่ได้ ต้องบอกให้สร้างใหม่."""
+    at = build(workdir)
+    assert at.success
+    organisms = [("exclude" if std == "Escherichia coli" else std, raw) for std, raw in HOSP_DICT["organisms"]]
+    syn.write_dictionary(dictionary.MICRO_PATH, dict(HOSP_DICT, organisms=organisms))
+    os.utime(dictionary.MICRO_PATH, (time.time() + 5,) * 2)     # เวลาแก้ไฟล์ต่างจากเดิมแน่ ๆ
+    at.run()
+    assert not at.success
+    assert "กด 'สร้าง antibiogram' อีกครั้ง" in at.info[0].value
+
+
+def test_output_open_in_excel(workdir, monkeypatch):
+    """Windows ล็อกไฟล์ที่ Excel เปิดอยู่ -> บอกให้ปิดไฟล์ ไม่ขึ้น error และยังดาวน์โหลดได้."""
+    def locked(path, data):
+        raise PermissionError(13, "Permission denied", str(path))
+    monkeypatch.setattr(Path, "write_bytes", locked)
+    at = build(workdir)
+    assert not at.success
+    assert any("antibiogram.xlsx" in w.value and "Excel" in w.value for w in at.warning)
+    assert "ดาวน์โหลด antibiogram.xlsx" in [b.label for b in at.download_button]

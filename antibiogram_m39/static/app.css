@@ -26,7 +26,6 @@ body {
 
 html {
   caret-color: var(--color-accent);
-  scrollbar-color: var(--color-rule-2) transparent;
 }
 
 ::selection {

@@ -113,26 +113,30 @@ def prepare(
         if "an" in his.columns:   # AN ว่าง = ไม่ใช่ admission
             his = his[his["an"].notna() & (his["an"].astype(str).str.strip() != "")]
         # HN ซ้ำกันข้ามโรงพยาบาลได้ -> ใช้ HN + ชื่อโรงพยาบาล เมื่อทั้ง 2 ไฟล์มีโรงพยาบาล
-        lab_hosp = std["hospital"].notna().any()
-        his_hosp = "hospital" in his.columns and his["hospital"].notna().any()
+        lab_n = std["hospital"].nunique()
+        his_n = his["hospital"].nunique() if "hospital" in his.columns else 0
         lookup = his_join.build_admit_lookup(
             his, "hn", "admit_datetime", admit_format=None,
             discharge_col="discharge_datetime" if "discharge_datetime" in his.columns else None,
-            hospital_col="hospital" if lab_hosp and his_hosp else None)
+            hospital_col="hospital" if lab_n and his_n else None)
         std = his_join.attach_admit(std.drop(columns=["admit_datetime"]), lookup)
         steps["admit_matched"] = int(std["admit_datetime"].notna().sum())
-        if std["hospital"].nunique() > 1 and not his_hosp:
-            _warn(log, "ไม่มีคอลัมน์ affiliated_hospital", len(std),
-                  "ไฟล์แลปมีหลายโรงพยาบาลแต่ไฟล์ admission ไม่มีชื่อโรงพยาบาล จึงจับคู่วัน admit ด้วย HN "
+        if (lab_n > 1 and not his_n) or (his_n > 1 and not lab_n):
+            have, lack, dict_file = (
+                ("ไฟล์แลป", "ไฟล์ admission", "dictionary_for_hospital_admission_data.xlsx") if lab_n
+                else ("ไฟล์ admission", "ไฟล์แลป", "dictionary_for_microbiology_data.xlsx"))
+            _warn(log, f"{lack} ไม่มีคอลัมน์ affiliated_hospital", len(std),
+                  f"{have} มีหลายโรงพยาบาล แต่{lack} ไม่มีชื่อโรงพยาบาล จึงจับคู่วัน admit ด้วย HN "
                   "อย่างเดียว — HN ที่ซ้ำกันข้ามโรงพยาบาลอาจทำให้ CAI/HAI ผิด: ใส่ชื่อคอลัมน์ที่ "
-                  "dictionary_for_hospital_admission_data.xlsx sheet variables แถว affiliated_hospital")
+                  f"{dict_file} sheet variables แถว affiliated_hospital")
         elif "hosp_norm" in lookup.columns:
+            # ช่องว่างก็ต้องตรวจ: แถวแลปที่ไม่มีชื่อ จับคู่ได้แค่แถว admission ที่ไม่มีชื่อเหมือนกัน
             lab_key = std["hospital"].map(his_join.norm_hospital)
-            unknown = std["hospital"][~lab_key.isin(set(lookup["hosp_norm"])) & std["hospital"].notna()]
+            unknown = std["hospital"].fillna("(ว่าง)")[~lab_key.isin(set(lookup["hosp_norm"]))]
             if len(unknown):
                 _warn(log, ", ".join(sorted(unknown.unique())), len(unknown),
                       "ชื่อโรงพยาบาลนี้ไม่พบในไฟล์ admission — แถวเหล่านี้ไม่มีวัน admit "
-                      f"(นับเป็น {missing_admit_as}): ตรวจว่าสะกดชื่อโรงพยาบาลตรงกันทั้ง 2 ไฟล์")
+                      f"(นับเป็น {missing_admit_as}): ตรวจว่าทั้ง 2 ไฟล์กรอกชื่อโรงพยาบาลครบและสะกดตรงกัน")
 
     std = classify.classify_infection_origin(std, hai_threshold_days=hai_days,
                                              missing_admit_as=missing_admit_as)

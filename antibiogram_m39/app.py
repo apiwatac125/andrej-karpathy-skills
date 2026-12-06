@@ -73,10 +73,11 @@ if micro_path is None:
                "ใช้แยก CAI/HAI ถ้ามี")
     st.stop()
 
+# ไฟล์ทุกไฟล์ที่ใช้คำนวณ (path + เวลาแก้): แก้ไฟล์ใด = อ่านใหม่ และผลที่สร้างไว้ต้องสร้างใหม่
+files = (_stamp(micro_path), _stamp(his_path), _stamp(dictionary.MICRO_PATH),
+         _stamp(dictionary.HOSPITAL_PATH), _stamp(SETTINGS_PATH))
 try:
-    std, ab_cols, steps, log = _prepare(
-        _stamp(micro_path), _stamp(his_path), _stamp(dictionary.MICRO_PATH),
-        _stamp(dictionary.HOSPITAL_PATH), _stamp(SETTINGS_PATH))
+    std, ab_cols, steps, log = _prepare(*files)
 except dictionary.DictionaryError as e:
     message, _, table = str(e).partition("\n")
     st.error(message)
@@ -139,8 +140,7 @@ plan = selection.plan(chosen, split_origin)
 st.subheader("3. สร้างไฟล์ผล")
 st.write("sheet ที่จะได้: " + ", ".join(name for name, _, _ in plan) + ", Details (+ MDR ถ้ามี)")
 
-signature = (hospital_name, tuple((f, tuple(v)) for f, v in chosen.items()), split_origin,
-             _stamp(micro_path), _stamp(his_path))
+signature = (hospital_name, tuple((f, tuple(v)) for f, v in chosen.items()), split_origin, files)
 built = st.session_state.get("built")
 current = bool(built and built[0] == signature)
 # ปุ่มหลัก (สีเต็ม) มีทีละปุ่ม: ก่อนสร้าง = สร้าง, หลังสร้าง = ดาวน์โหลด
@@ -152,14 +152,22 @@ if st.button("สร้าง antibiogram", key="build", type="secondary" if cur
                                           if hospital_name else title)
         out_dir = runner.HERE / "output"
         out_dir.mkdir(parents=True, exist_ok=True)
-        (out_dir / "antibiogram.xlsx").write_bytes(data)
-        (out_dir / "dictionary_check.xlsx").write_bytes(export.to_check_excel(log))
-    st.session_state["built"] = (signature, data, sections[0])
+        try:
+            (out_dir / "antibiogram.xlsx").write_bytes(data)
+            (out_dir / "dictionary_check.xlsx").write_bytes(export.to_check_excel(log))
+            locked = None
+        except PermissionError as e:   # Windows: เปิดไฟล์นี้ค้างใน Excel -> เขียนทับไม่ได้
+            locked = Path(e.filename).name
+    st.session_state["built"] = (signature, data, sections[0], locked)
     st.rerun()
 
 if current:
-    _, data, (name, res, label) = built
-    st.success(f"บันทึกแล้ว: {runner.HERE / 'output' / 'antibiogram.xlsx'}")
+    _, data, (name, res, label), locked = built
+    if locked:
+        st.warning(f"บันทึก {locked} ลงโฟลเดอร์ output ไม่ได้ เพราะเปิดไฟล์นี้ค้างใน Excel อยู่ — "
+                   "ปิดไฟล์แล้วกด 'สร้าง antibiogram' อีกครั้ง หรือดาวน์โหลดจากปุ่มด้านล่าง")
+    else:
+        st.success(f"บันทึกแล้ว: {runner.HERE / 'output' / 'antibiogram.xlsx'}")
     st.download_button("ดาวน์โหลด antibiogram.xlsx", data, file_name="antibiogram.xlsx", type="primary")
     st.markdown(f"**ตัวอย่าง sheet {name}** — {label}")
     table = res.matrix.apply(lambda col: col.map(
