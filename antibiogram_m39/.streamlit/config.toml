@@ -4,6 +4,8 @@
 address = "localhost"
 # ไม่ถามอีเมลตอนเปิดครั้งแรก
 showEmailPrompt = false
+# เสิร์ฟฟอนต์ในโฟลเดอร์ static/ จากเครื่องนี้เอง (ไม่โหลดจากอินเทอร์เน็ต)
+enableStaticServing = true
 
 [browser]
 # ไม่ส่งสถิติการใช้งานให้ Streamlit
@@ -12,3 +14,40 @@ gatherUsageStats = false
 [client]
 # ซ่อนปุ่ม Deploy/เมนูนักพัฒนา (กันเผลอนำหน้าเว็บที่มีข้อมูลผู้ป่วยขึ้นอินเทอร์เน็ต)
 toolbarMode = "viewer"
+
+# หน้าตา: สีและฟอนต์ตรงกับ token ใน static/app.css (แก้คู่กัน)
+[theme]
+base = "light"
+primaryColor = "#0462d3"
+backgroundColor = "#f8fbfe"
+secondaryBackgroundColor = "#eff3f8"
+textColor = "#111825"
+borderColor = "#c2c8cf"
+linkColor = "#0462d3"
+codeBackgroundColor = "#eff3f8"
+dataframeBorderColor = "#dadee4"
+dataframeHeaderBackgroundColor = "#eff3f8"
+showWidgetBorder = true
+baseRadius = "6px"
+buttonRadius = "6px"
+baseFontSize = 16
+# ฟอนต์เดียวทั้งไทยและอังกฤษ (IBM Plex Sans Thai, OFL — static/fonts/OFL.txt)
+font = "'IBM Plex Sans Thai', sans-serif"
+headingFont = "'IBM Plex Sans Thai', sans-serif"
+headingFontSizes = ["1.75rem", "1.375rem", "1.1875rem", "1rem", "0.875rem", "0.875rem"]
+headingFontWeights = [600, 600, 600, 600, 500, 500]
+
+[[theme.fontFaces]]
+family = "IBM Plex Sans Thai"
+url = "app/static/fonts/IBMPlexSansThai-Regular.woff2"
+weight = 400
+
+[[theme.fontFaces]]
+family = "IBM Plex Sans Thai"
+url = "app/static/fonts/IBMPlexSansThai-Medium.woff2"
+weight = 500
+
+[[theme.fontFaces]]
+family = "IBM Plex Sans Thai"
+url = "app/static/fonts/IBMPlexSansThai-SemiBold.woff2"
+weight = 600

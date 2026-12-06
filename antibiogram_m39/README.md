@@ -27,6 +27,9 @@
   (ไม่ map = ไม่มีตัวเลือกนี้) — ค่าที่แสดงคือค่าในไฟล์ตรง ๆ
 - เปิดได้เฉพาะเครื่องนี้ (`.streamlit/config.toml`: `address = "localhost"`, ไม่ถามอีเมล, ไม่ส่งสถิติ,
   ซ่อนปุ่ม Deploy) — ข้อมูลผู้ป่วยไม่ออกนอกเครื่อง · เปิดเองได้ด้วย `python -m streamlit run app.py`
+- หน้าตา: สี/ฟอนต์ตั้งใน `.streamlit/config.toml` (`[theme]`) และ `static/app.css` (token ชุดเดียวกัน — แก้คู่กัน)
+  ฟอนต์ IBM Plex Sans Thai (ไทย+อังกฤษในฟอนต์เดียว, สัญญาอนุญาต OFL) อยู่ใน `static/fonts/` เสิร์ฟจากเครื่องเอง
+  ไม่โหลดจากอินเทอร์เน็ต · ตารางตัวอย่างหลังสร้างไฟล์ใช้สีแบนด์ %S เดียวกับไฟล์ publish
 
 ```bash
 python run_antibiogram.py --check                      # ตรวจ dictionary อย่างเดียว
@@ -103,7 +106,8 @@ python run_antibiogram.py --micro ATB2025.xlsx --his QR1020.xls --paired --as-of
 ```
 antibiogram_m39/
 ├── app.py                      # หน้าเว็บในเครื่อง (Streamlit) — เปิดด้วย run_antibiogram_app.bat
-├── .streamlit/config.toml      # ผูกหน้าเว็บไว้ที่ localhost
+├── .streamlit/config.toml      # ผูกหน้าเว็บไว้ที่ localhost + theme
+├── static/                     # app.css (token สี/ฟอนต์) + fonts/ (IBM Plex Sans Thai, OFL)
 ├── run_antibiogram.py / .bat   # ตัวรันไม่มีหน้าจอ (แบบ AMASS อ่านจาก data/)
 ├── settings.yaml               # กติกาการวิเคราะห์ (M39)
 ├── dictionaries/               # ★ ผู้ใช้แก้ที่นี่ (Excel แบบ AMASS)

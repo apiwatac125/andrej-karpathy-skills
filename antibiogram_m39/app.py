@@ -3,10 +3,12 @@
 
 เปิด: ดับเบิลคลิก run_antibiogram_app.bat (หรือ python -m streamlit run app.py)
 ข้อมูลไม่ออกนอกเครื่อง — .streamlit/config.toml ผูกหน้าเว็บไว้ที่ localhost
+หน้าตา: สี/ฟอนต์ใน .streamlit/config.toml (theme) + static/app.css (token เดียวกัน)
 """
 
 from __future__ import annotations
 
+from html import escape
 from pathlib import Path
 
 import pandas as pd
@@ -15,6 +17,8 @@ import streamlit as st
 import run_antibiogram as runner
 from m39 import dictionary, export, pipeline, selection
 from m39.settings import SETTINGS_PATH, load_settings
+
+STATIC = Path(__file__).resolve().parent / "static"
 
 
 def _stamp(path: Path | None):
@@ -35,14 +39,38 @@ def _prepare(micro, his, micro_dict, his_dict, settings_file):
     return std, ab_cols, steps, log
 
 
+def _facts(rows: list[tuple[str, str]]) -> str:
+    items = "".join(f"<dt>{escape(k)}</dt><dd>{escape(v)}</dd>" for k, v in rows)
+    return f'<dl class="facts">{items}</dl>'
+
+
+def _band(value) -> str:
+    """สีพื้นช่อง %S ในตารางตัวอย่าง = แบนด์เดียวกับไฟล์ publish (m39/export.py)."""
+    if isinstance(value, str) and value.isdigit():
+        return f"background-color: #{export._band_fill(int(value))[2:]}; color: #000"
+    return ""
+
+
+def _legend(min_iso: int) -> str:
+    bands = [(95, "90 ขึ้นไป"), (85, "80–89"), (75, "70–79"), (60, "51–69"), (50, "50 ลงมา")]
+    items = "".join(f'<li><span class="swatch" style="--swatch: #{export._band_fill(p)[2:]}"></span>'
+                    f"{escape(text)}</li>" for p, text in bands)
+    items += ("<li><b>R</b> ดื้อโดยธรรมชาติ (intrinsic)</li>"
+              f"<li>ช่องว่าง: N น้อยกว่า {min_iso}</li>")
+    return f'<ul class="legend" aria-label="ความหมายของสีในตาราง">{items}</ul>'
+
+
 st.set_page_config(page_title="Antibiogram (CLSI M39)", layout="wide")
+st.html(f"<style>{(STATIC / 'app.css').read_text(encoding='utf-8')}</style>")
 st.title("Antibiogram (CLSI M39)")
 
 micro_path = runner.find_data("microbiology_data")
 his_path = runner.find_data("hospital_admission_data")
 if micro_path is None:
     st.error("ไม่พบไฟล์แลป — วางไฟล์ไว้ที่ data/microbiology_data.xlsx (หรือ .xls / .csv / .dbf) "
-             "แล้วกดปุ่ม Rerun หรือรีเฟรชหน้านี้")
+             "แล้วรีเฟรชหน้านี้")
+    st.caption("ไฟล์ admission (hospital_admission_data.xlsx / .xls / .csv) ไม่บังคับ "
+               "ใช้แยก CAI/HAI ถ้ามี")
     st.stop()
 
 try:
@@ -50,17 +78,23 @@ try:
         _stamp(micro_path), _stamp(his_path), _stamp(dictionary.MICRO_PATH),
         _stamp(dictionary.HOSPITAL_PATH), _stamp(SETTINGS_PATH))
 except dictionary.DictionaryError as e:
-    st.error(str(e))
+    message, _, table = str(e).partition("\n")
+    st.error(message)
+    if table:
+        st.code(table, language=None)
     st.stop()
 settings = load_settings(SETTINGS_PATH)
+min_iso = int(settings.get("reporting", {}).get("min_isolates", 30))
 
 # ── 1. ข้อมูลที่อ่านได้ ─────────────────────────────────────────────────────
 st.subheader("1. ข้อมูลในโฟลเดอร์ data")
-st.write(f"ไฟล์แลป: **{micro_path.name}** ({steps['input']:,} แถว) · "
-         + (f"ไฟล์ admission: **{his_path.name}**" if his_path
-            else "ไม่มีไฟล์ admission (hospital_admission_data.*)"))
-st.write(f"ใช้วิเคราะห์ได้ **{len(std):,}** แถว · ยา {len(ab_cols)} ตัว · "
-         f"ช่วงวันที่ {pipeline.date_range_str(std) or '-'}")
+st.html(_facts([
+    ("ไฟล์แลป", f"{micro_path.name} ({steps['input']:,} แถว)"),
+    ("ไฟล์ admission", his_path.name if his_path else "ไม่มี (hospital_admission_data.*)"),
+    ("ใช้วิเคราะห์ได้", f"{len(std):,} แถว"),
+    ("ยา", f"{len(ab_cols)} ตัว"),
+    ("ช่วงวันที่", pipeline.date_range_str(std) or "-"),
+]))
 
 unmatched = {"เชื้อ": "unmatched_organisms", "สิ่งส่งตรวจ": "unmatched_specimens",
              "ward": "unmatched_wards", "ผลยา": "unmatched_results"}
@@ -85,27 +119,32 @@ chosen = {}
 for col, field in zip(st.columns(3), selection.FIELDS):
     with col:
         if field not in opts:
-            st.markdown(f"**{headers[field]}**")
-            st.caption("ไม่มีข้อมูลนี้ในไฟล์ — ใส่ชื่อคอลัมน์ในไฟล์ที่ dictionary sheet variables "
-                       f"แถว {variable_of[field]}")
+            st.multiselect(headers[field], [], disabled=True, key=f"none_{field}",
+                           placeholder="ไม่มีข้อมูลนี้ในไฟล์")
+            st.caption(f"ใส่ชื่อคอลัมน์ในไฟล์ที่ dictionary sheet variables แถว {variable_of[field]}")
             continue
         counts = dict(zip(opts[field]["value"], opts[field]["n_rows"]))
         chosen[field] = st.multiselect(
             headers[field], list(counts), key=f"pick_{field}",
             format_func=lambda v, c=counts: f"{v} ({c[v]:,})",
             placeholder="ทั้งหมด (ไม่เลือก = ใช้ทุกค่า)")
-st.caption("ตัวเลขในวงเล็บ = จำนวนแถวก่อนตัด isolate ซ้ำ · เลือกตั้งแต่ 2 ค่าในหัวข้อใด "
-           "จะได้ sheet แยกค่าละ 1 sheet ต่อจาก sheet รวม")
+st.caption("ตัวเลขในวงเล็บคือจำนวนแถวก่อนตัด isolate ซ้ำ "
+           "เลือกตั้งแต่ 2 ค่าในหัวข้อใด จะได้ sheet แยกค่าละ 1 sheet ต่อจาก sheet รวม")
 
 has_origin = his_path is not None or bool(std["admit_datetime"].notna().any())
 split_origin = has_origin and st.checkbox("เพิ่ม sheet CAI / HAI ของขอบเขตที่เลือก", value=True)
 plan = selection.plan(chosen, split_origin)
-st.write("sheet ที่จะได้: " + ", ".join(name for name, _, _ in plan) + ", Details (+ MDR ถ้ามี)")
 
 # ── 3. สร้างไฟล์ ───────────────────────────────────────────────────────────
+st.subheader("3. สร้างไฟล์ผล")
+st.write("sheet ที่จะได้: " + ", ".join(name for name, _, _ in plan) + ", Details (+ MDR ถ้ามี)")
+
 signature = (hospital_name, tuple((f, tuple(v)) for f, v in chosen.items()), split_origin,
              _stamp(micro_path), _stamp(his_path))
-if st.button("สร้าง antibiogram", type="primary"):
+built = st.session_state.get("built")
+current = bool(built and built[0] == signature)
+# ปุ่มหลัก (สีเต็ม) มีทีละปุ่ม: ก่อนสร้าง = สร้าง, หลังสร้าง = ดาวน์โหลด
+if st.button("สร้าง antibiogram", key="build", type="secondary" if current else "primary"):
     with st.spinner("กำลังคำนวณ..."):
         sections = selection.build_sections(std, ab_cols, settings, chosen, split_origin, steps)
         title = "Percentage of susceptible bacteria"
@@ -116,17 +155,19 @@ if st.button("สร้าง antibiogram", type="primary"):
         (out_dir / "antibiogram.xlsx").write_bytes(data)
         (out_dir / "dictionary_check.xlsx").write_bytes(export.to_check_excel(log))
     st.session_state["built"] = (signature, data, sections[0])
+    st.rerun()
 
-built = st.session_state.get("built")
-if built and built[0] == signature:
+if current:
     _, data, (name, res, label) = built
     st.success(f"บันทึกแล้ว: {runner.HERE / 'output' / 'antibiogram.xlsx'}")
     st.download_button("ดาวน์โหลด antibiogram.xlsx", data, file_name="antibiogram.xlsx", type="primary")
-    min_iso = int(settings.get("reporting", {}).get("min_isolates", 30))
-    st.markdown(f"**ตัวอย่าง sheet {name}** — {label} (%S, ช่องว่าง = N < {min_iso})")
+    st.markdown(f"**ตัวอย่าง sheet {name}** — {label}")
     table = res.matrix.apply(lambda col: col.map(
         lambda v: v if isinstance(v, str) else ("" if pd.isna(v) else f"{int(v)}")))
     table.insert(0, "N", pd.Series(res.totals).reindex(table.index).fillna(0).astype(int))
-    st.dataframe(table.sort_values("N", ascending=False))
+    table.index.name = "เชื้อ"
+    table = table.sort_values("N", ascending=False)
+    st.dataframe(table.style.apply(lambda c: [_band(v) for v in c], subset=list(table.columns[1:])))
+    st.html(_legend(min_iso))
 elif built:
     st.info("เปลี่ยนตัวเลือกแล้ว — กด 'สร้าง antibiogram' อีกครั้ง")
