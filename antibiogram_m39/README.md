@@ -58,7 +58,7 @@ python run_antibiogram.py --micro ATB2025.xlsx --his QR1020.xls --paired --as-of
 (ที่เหลือไม่บังคับ: `specimen_type`, `organism_code`, `ward`, `date_of_admission`, `affiliated_hospital`)
 
 `dictionary_for_hospital_admission_data.xlsx` (sheet `variables`):
-`hospital_number`, `date_of_admission` (จำเป็น), `admission_number`, `date_of_discharge`
+`hospital_number`, `date_of_admission` (จำเป็น), `admission_number`, `date_of_discharge`, `affiliated_hospital`
 
 ### เมื่อได้ข้อมูลดิบชุดใหม่
 1. วางไฟล์ใน `data/` แล้วรัน `python run_antibiogram.py --check`
@@ -134,8 +134,10 @@ antibiogram_m39/
 - รองรับไฟล์แบบ **1 แถว = 1 isolate, ยาเป็นคอลัมน์** (แบบ WHONET/MLAB) — ถ้าข้อมูลใหม่เป็น 1 แถว = 1 ยา ต้องเพิ่มขั้น pivot
 - การ join กับไฟล์ admission ใช้ **เฉพาะตัวเลขใน HN** (ถ้ายาว ≥ 10 หลักตัด 2 หลักหน้า — กติกาเดิมของเลิดสิน)
 - dedup ทำภายในขอบเขตที่กรองแล้ว (เช่น sheet Blood = first isolate ของผู้ป่วยในกลุ่ม Blood)
-- เมื่อ map `affiliated_hospital`: นับผู้ป่วยแยกตามโรงพยาบาล (HN ซ้ำกันข้ามโรงพยาบาล = คนละคน)
-  แต่ไฟล์ admission **ยัง join ด้วย HN อย่างเดียว** — ถ้าไฟล์ admission มีหลายโรงพยาบาลที่ HN ชนกัน CAI/HAI อาจผิด
+- เมื่อ map `affiliated_hospital`: ผู้ป่วย 1 คน = **HN + ชื่อโรงพยาบาล** (HN ซ้ำกันข้ามโรงพยาบาล = คนละคน)
+  ทั้งตอนตัด isolate ซ้ำ และตอน join ไฟล์ admission — ใส่ `affiliated_hospital` ใน dictionary ของไฟล์ admission ด้วย
+  (ชื่อต้องสะกดตรงกับไฟล์แลป ไม่สนตัวพิมพ์/ช่องว่าง) · ถ้าไฟล์แลปมีหลายโรงพยาบาลแต่ไฟล์ admission ไม่มีชื่อโรงพยาบาล
+  จะ join ด้วย HN อย่างเดียวและแจ้งเตือนใน sheet `warnings` · ชื่อโรงพยาบาลที่ไม่พบในไฟล์ admission ก็แจ้งเตือนเช่นกัน
 
 ```bash
 pip install -r requirements.txt

@@ -12,7 +12,8 @@
         wards       : ค่า ward -> กลุ่ม ward
         sir_values  : ค่าผลยา -> S / I / R / NT
     dictionary_for_hospital_admission_data.xlsx
-        variables   : hospital_number, date_of_admission, admission_number, date_of_discharge
+        variables   : hospital_number, date_of_admission, admission_number, date_of_discharge,
+                      affiliated_hospital (ถ้ามี -> join ด้วย HN + ชื่อโรงพยาบาล)
 
 การจับคู่ทั้งชื่อคอลัมน์และค่า ไม่สนตัวพิมพ์เล็ก-ใหญ่และช่องว่างซ้ำ/หัวท้าย.
 ค่าที่ไม่มีใน dictionary ไม่ถูกทิ้งเงียบ ๆ — เก็บค่าดิบไว้ใน <field>_raw ให้ pipeline สรุปลง log.
@@ -48,6 +49,7 @@ HOSPITAL_VARIABLES = {
     "date_of_admission": "admit_datetime",
     "admission_number": "an",
     "date_of_discharge": "discharge_datetime",
+    "affiliated_hospital": "hospital",
 }
 HOSPITAL_REQUIRED = ["hospital_number", "date_of_admission"]
 
@@ -216,7 +218,7 @@ class HospitalDictionary:
         return cls(read_pairs(path, "variables"))
 
     def apply_columns(self, raw: pd.DataFrame, dayfirst: bool = True):
-        """คืน (his_std มีคอลัมน์ hn/admit_datetime/an/discharge_datetime, log)."""
+        """คืน (his_std มีคอลัมน์ hn/admit_datetime/an/discharge_datetime/hospital, log)."""
         rename, log = _resolve_columns(raw.columns, self.variables, HOSPITAL_VARIABLES,
                                        HOSPITAL_REQUIRED, "hospital admission")
         out = pd.DataFrame(index=raw.index)

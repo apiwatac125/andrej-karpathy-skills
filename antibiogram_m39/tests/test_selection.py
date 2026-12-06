@@ -102,3 +102,28 @@ def test_workbook_from_selection():
     assert res["Selected"].steps["after_dedup"] == 46
     assert res["รพ.A"].steps["after_dedup"] == 20
     assert res["Urine"].steps["after_filter"] == 0     # Urine อยู่ Med 1 ทั้งหมด -> sheet ว่างได้ ไม่ error
+
+
+def test_admission_join_uses_hn_and_hospital():
+    """HN 1 มีทั้ง รพ.A และ รพ.B — ไฟล์ admission มีแค่ HN 1 ของ รพ.A (admit ก่อนส่งตรวจ 9 วัน)."""
+    micro = pd.DataFrame([{"Patient ID": "1", "Collect Date": "10/03/2568", "Organism Name": "E. coli",
+                           "Sample": "H/C", "Location": "MICU", "MEM (Meropenem)": "Sen", "Hosp": h}
+                          for h in ("A", "B")])
+    his = pd.DataFrame([{"PID": "1", "Admit Date": "2025-03-01", "Discharge Date": "2025-03-30",
+                         "AdmitNo": "AN1", "Hosp": " a "}])      # ตัวพิมพ์/ช่องว่างต่างกันยังจับคู่ได้
+    tmp = Path(tempfile.mkdtemp())
+    md = dictionary.MicroDictionary.load(syn.write_dictionary(tmp / "m.xlsx", HOSP_DICT))
+
+    def origins(his_sheets):
+        hd = dictionary.HospitalDictionary.load(syn.write_dictionary(tmp / "h.xlsx", his_sheets))
+        std, _, _, log = pipeline.prepare(micro, load_settings(), md, his, hd)
+        return dict(zip(std["hospital"], std["infection_origin"])), log["warnings"]
+
+    with_hosp = dict(syn.HOSPITAL_DICT, variables=syn.HOSPITAL_DICT["variables"] + [("affiliated_hospital", "Hosp")])
+    got, warns = origins(with_hosp)
+    assert got == {"A": "HAI", "B": "CAI"}
+    assert warns["raw_values"].tolist() == ["B"]          # รพ.B ไม่มีในไฟล์ admission -> แจ้ง
+
+    got, warns = origins(syn.HOSPITAL_DICT)                # ไฟล์ admission ไม่มีโรงพยาบาล -> HN อย่างเดียว
+    assert got == {"A": "HAI", "B": "HAI"}                 # HN ชนกัน: รพ.B ได้วัน admit ของ รพ.A
+    assert "ไม่มีคอลัมน์ affiliated_hospital" in warns["raw_values"].tolist()
