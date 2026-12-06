@@ -39,6 +39,43 @@ def date_range_str(df: pd.DataFrame, col: str = "collect_datetime") -> str:
     return f"{lo.day} {lo:%B %Y} – {hi.day} {hi:%B %Y}"
 
 
+@dataclass
+class Source:
+    """ไฟล์ข้อมูล 1 ไฟล์ — หลายไฟล์ (หลายช่วงเวลา / หลายโรงพยาบาล) รวมกันหลังแปลงชื่อคอลัมน์ทีละไฟล์."""
+    name: str                     # ชื่อที่แสดง (path ใต้ data/)
+    df: pd.DataFrame
+    hospital: str | None = None   # ชื่อโฟลเดอร์ย่อย = ชื่อโรงพยาบาล (ใช้เมื่อแถวนั้นไม่มีชื่อโรงพยาบาล)
+
+
+def _sources(data) -> list[Source]:
+    return [Source("", data)] if isinstance(data, pd.DataFrame) else list(data)
+
+
+def _apply_each(sources: list[Source], apply) -> list[tuple]:
+    """แปลงชื่อคอลัมน์ทีละไฟล์ (แต่ละไฟล์ตั้งชื่อคอลัมน์ต่างกันได้) -> [(source, std, *ส่วนที่เหลือ)].
+
+    ต้องทำก่อนรวมไฟล์: ตัวแปร 1 ตัวใช้คอลัมน์เดียว ถ้ารวมก่อน แถวของไฟล์ที่ใช้อีกชื่อจะว่าง.
+    """
+    out = []
+    for s in sources:
+        try:
+            std, *rest = apply(s.df)
+        except dictionary.DictionaryError as e:
+            raise dictionary.DictionaryError(f"{s.name}: {e}" if s.name else str(e)) from None
+        if s.hospital:
+            old = std["hospital"] if "hospital" in std.columns else pd.Series(None, index=std.index, dtype=object)
+            std["hospital"] = old.map(lambda v: s.hospital if dictionary._blank(v) else v)
+        out.append((s, std, *rest))
+    return out
+
+
+def _tables(parts: list[tuple[str, pd.DataFrame]]) -> pd.DataFrame:
+    """ตาราง log ของแต่ละไฟล์ -> ตารางเดียว (หลายไฟล์: เพิ่มคอลัมน์ file นำหน้า)."""
+    if len(parts) == 1:
+        return parts[0][1]
+    return pd.concat([t.assign(file=name)[["file", *t.columns]] for name, t in parts], ignore_index=True)
+
+
 def _warn(log: dict, raw_values: str, n_rows: int, message: str) -> None:
     """เพิ่มแถวแจ้งเตือนเรื่องไฟล์ admission ต่อท้าย log["warnings"] (sheet warnings)."""
     row = pd.DataFrame([["ไฟล์ admission", n_rows, raw_values, message]], columns=alerts.COLUMNS)
@@ -46,25 +83,36 @@ def _warn(log: dict, raw_values: str, n_rows: int, message: str) -> None:
 
 
 def prepare(
-    micro_df: pd.DataFrame,
+    micro_df: pd.DataFrame | list[Source],
     settings: dict,
     micro_dict: dictionary.MicroDictionary | None = None,
-    his_df: pd.DataFrame | None = None,
+    his_df: pd.DataFrame | list[Source] | None = None,
     his_dict: dictionary.HospitalDictionary | None = None,
 ):
     """ข้อมูลดิบ -> std (ฟิลด์ของโปรแกรม, จำแนก CAI/HAI แล้ว) ก่อน filter/dedup.
 
+    micro_df / his_df = DataFrame เดียว หรือ list ของ Source (หลายไฟล์ -> รวมกัน)
     คืน (std, ab_cols, steps, log) — log = ตารางสำหรับ dictionary_check.xlsx
-    (คอลัมน์ที่พบ/ไม่พบ, ค่าที่ยังไม่มีใน dictionary, คอลัมน์ที่ไม่ได้ใช้).
+    (ไฟล์ที่อ่าน, คอลัมน์ที่พบ/ไม่พบ, ค่าที่ยังไม่มีใน dictionary, คอลัมน์ที่ไม่ได้ใช้).
     """
     micro_dict = micro_dict or dictionary.MicroDictionary.load()
     dayfirst = bool(settings.get("input", {}).get("dayfirst", True))
     _clean = settings.get("cleaning", {})
     hai_days = int(settings.get("classification", {}).get("hai_threshold_days", 2))
     missing_admit_as = settings.get("classification", {}).get("missing_admit_as", "CAI")
-    steps = {"input": len(micro_df)}
+    micro_src = _sources(micro_df)
+    his_src = _sources(his_df) if his_df is not None else []
+    steps = {"input": sum(len(s.df) for s in micro_src)}
 
-    std, ab_cols, log = micro_dict.apply_columns(micro_df, dayfirst=dayfirst)
+    parts = _apply_each(micro_src, lambda df: micro_dict.apply_columns(df, dayfirst=dayfirst))
+    std = pd.concat([p[1] for p in parts], ignore_index=True)
+    found = {d for p in parts for d in p[2]}
+    ab_cols = [d for d in dict.fromkeys(d for d, _ in micro_dict.antibiotics) if d in found]
+    log = {k: _tables([(p[0].name, p[3][k]) for p in parts]) for k in parts[0][3]}
+    log["files"] = pd.DataFrame(
+        [(s.name, kind, s.hospital or "", len(s.df))
+         for kind, src in (("แลป", micro_src), ("admission", his_src)) for s in src],
+        columns=["file", "data", "hospital_from_folder", "n_rows"])
 
     # Gram stain/smear: ใช้โค้ดเชื้อ (ค่าที่มี "." / ช่องว่าง) — ชื่อเชื้อมีช่องว่างอยู่แล้ว
     # จึงใช้กติกาตัวอักษรได้เฉพาะเมื่อ map organism_code ไว้ ไม่งั้นตัดเฉพาะแถวเชื้อว่าง
@@ -107,9 +155,11 @@ def prepare(
 
     std = grouping.apply_groups(std, organism_field="organism")
 
-    if his_df is not None:
+    if his_src:
         his_dict = his_dict or dictionary.HospitalDictionary.load()
-        his, log["hospital_variables"] = his_dict.apply_columns(his_df, dayfirst=dayfirst)
+        parts = _apply_each(his_src, lambda df: his_dict.apply_columns(df, dayfirst=dayfirst))
+        his = pd.concat([p[1] for p in parts], ignore_index=True)
+        log["hospital_variables"] = _tables([(p[0].name, p[2]) for p in parts])
         if "an" in his.columns:   # AN ว่าง = ไม่ใช่ admission
             his = his[his["an"].notna() & (his["an"].astype(str).str.strip() != "")]
         # HN ซ้ำกันข้ามโรงพยาบาลได้ -> ใช้ HN + ชื่อโรงพยาบาล เมื่อทั้ง 2 ไฟล์มีโรงพยาบาล

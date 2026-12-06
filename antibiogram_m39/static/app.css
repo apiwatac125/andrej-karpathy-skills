@@ -61,6 +61,7 @@ button:focus-visible {
 
 .facts dd {
   margin: 0;
+  white-space: pre-line; /* หลายไฟล์ = บรรทัดละไฟล์ */
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }

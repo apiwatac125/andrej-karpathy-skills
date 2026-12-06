@@ -100,3 +100,15 @@ def test_output_open_in_excel(workdir, monkeypatch):
     assert not at.success
     assert any("antibiogram.xlsx" in w.value and "Excel" in w.value for w in at.warning)
     assert "ดาวน์โหลด antibiogram.xlsx" in [b.label for b in at.download_button]
+
+
+def test_hospital_folders(workdir):
+    """data/<โฟลเดอร์>/ = 1 โรงพยาบาล: ตัวเลือกโรงพยาบาลมาจากชื่อโฟลเดอร์ และแสดงทุกไฟล์."""
+    for hosp in ("รพ.A", "รพ.B"):
+        (workdir / "data" / hosp).mkdir()
+        syn.micro_data().to_csv(workdir / "data" / hosp / "microbiology_data.csv", index=False)
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    assert not at.exception
+    assert at.multiselect(key="pick_hospital").options == ["รพ.A (121)", "รพ.B (121)"]
+    facts = at.get("html")[0].proto.body
+    assert "รพ.A/microbiology_data.csv (132 แถว)" in facts and "รพ.B/microbiology_data.csv" in facts

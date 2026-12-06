@@ -3,12 +3,17 @@
 แบบ AMASS: วางไฟล์ไว้ในโฟลเดอร์ data/ แล้วรันโดยไม่ต้องใส่ argument
     data/microbiology_data.xlsx        (หรือ .xls / .csv / .dbf) — line-list แลป (ต้องมี)
     data/hospital_admission_data.xlsx  (หรือ .xls / .csv)       — วัน admit (ไม่บังคับ, ใช้แยก CAI/HAI)
+หลายไฟล์ได้ (รวมกันก่อนคำนวณ):
+    data/microbiology_data_Q1.xlsx, data/microbiology_data_Q2.xlsx ...   — หลายช่วงเวลา
+    data/รพ.A/microbiology_data.xlsx, data/รพ.A/hospital_admission_data.xls — โฟลเดอร์ละ 1 โรงพยาบาล
+      (ชื่อโฟลเดอร์ = ชื่อโรงพยาบาล เมื่อไฟล์ไม่มีคอลัมน์ affiliated_hospital)
 
 ตัวอย่าง:
   python run_antibiogram.py --check                 # ตรวจ dictionary อย่างเดียว
   python run_antibiogram.py                         # ออก output/antibiogram.xlsx
   python run_antibiogram.py --split --by specimen   # + CAI/HAI + แยกตามกลุ่มสิ่งส่งตรวจ
   python run_antibiogram.py --micro ATB2025.xlsx --his QR1020.xls --paired --as-of 2025-12-31
+  python run_antibiogram.py --micro ATB_H1.xlsx ATB_H2.xlsx       # หลายไฟล์
 
 ทุกครั้งที่รันจะเขียน output/dictionary_check.xlsx (คอลัมน์ที่พบ/ไม่พบ + ค่าที่ยังไม่มีใน dictionary)
 """
@@ -29,12 +34,11 @@ HERE = Path(__file__).resolve().parent
 EXTS = (".xlsx", ".xls", ".csv", ".dbf")
 
 
-def find_data(name: str) -> Path | None:
-    for ext in EXTS:
-        p = HERE / "data" / f"{name}{ext}"
-        if p.exists():
-            return p
-    return None
+def find_data(name: str) -> list[Path]:
+    """data/<name>*.<ext> และ data/<โฟลเดอร์โรงพยาบาล>/<name>*.<ext> — ทุกไฟล์ที่พบจะถูกรวมกัน."""
+    data = HERE / "data"
+    return sorted(p for pattern in (f"{name}*", f"*/{name}*")
+                  for p in data.glob(pattern) if p.suffix.lower() in EXTS)
 
 
 def read(path: Path, settings: dict) -> pd.DataFrame:
@@ -43,10 +47,22 @@ def read(path: Path, settings: dict) -> pd.DataFrame:
     return loader.read_table(str(path))
 
 
+def sources(paths: list[Path], settings: dict) -> list[pipeline.Source]:
+    """อ่านทุกไฟล์ — ไฟล์ในโฟลเดอร์ย่อยของ data/ ได้ชื่อโฟลเดอร์เป็นชื่อโรงพยาบาล."""
+    data = (HERE / "data").resolve()
+    out = []
+    for p in map(Path.resolve, paths):
+        name = p.relative_to(data).as_posix() if p.is_relative_to(data) else p.name
+        hospital = p.parent.name if p.parent.parent == data else None
+        out.append(pipeline.Source(name, read(p, settings), hospital))
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Antibiogram (CLSI M39) — AMASS-style dictionary")
-    ap.add_argument("--micro", help="ไฟล์ line-list แลป (ปริยาย data/microbiology_data.*)")
-    ap.add_argument("--his", help="ไฟล์ hospital admission (ปริยาย data/hospital_admission_data.* ถ้ามี)")
+    ap.add_argument("--micro", nargs="+", help="ไฟล์ line-list แลป 1 ไฟล์ขึ้นไป (ปริยาย data/microbiology_data*)")
+    ap.add_argument("--his", nargs="+",
+                    help="ไฟล์ hospital admission 1 ไฟล์ขึ้นไป (ปริยาย data/hospital_admission_data* ถ้ามี)")
     ap.add_argument("--micro-dict", default=str(dictionary.MICRO_PATH))
     ap.add_argument("--his-dict", default=str(dictionary.HOSPITAL_PATH))
     ap.add_argument("--out", default=str(HERE / "output"))
@@ -60,28 +76,28 @@ def main() -> int:
     args = ap.parse_args()
 
     settings = load_settings()
-    micro_path = Path(args.micro) if args.micro else find_data("microbiology_data")
-    if micro_path is None or not micro_path.exists():
+    micro_paths = [Path(p) for p in args.micro] if args.micro else find_data("microbiology_data")
+    if not micro_paths or not all(p.exists() for p in micro_paths):
         print("[!] ไม่พบไฟล์แลป — วางไฟล์ไว้ที่ data/microbiology_data.xlsx (หรือ .csv/.dbf) "
               "หรือระบุ --micro", file=sys.stderr)
         return 1
-    his_path = Path(args.his) if args.his else find_data("hospital_admission_data")
+    his_paths = [Path(p) for p in args.his] if args.his else find_data("hospital_admission_data")
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     t0 = time.time()
-    micro = read(micro_path, settings)
-    his = read(his_path, settings) if his_path else None
-    print(f"อ่าน {micro_path.name}: {len(micro):,} แถว"
-          + (f" · {his_path.name}: {len(his):,} แถว" if his is not None else "")
-          + f"  ({time.time() - t0:.1f}s)")
+    micro = sources(micro_paths, settings)
+    his = sources(his_paths, settings)
+    for s in micro + his:
+        print(f"อ่าน {s.name}: {len(s.df):,} แถว" + (f" (โรงพยาบาล {s.hospital})" if s.hospital else ""))
+    print(f"อ่านครบ {len(micro) + len(his)} ไฟล์ ({time.time() - t0:.1f}s)")
 
     try:
         std, ab_cols, steps, log = pipeline.prepare(
             micro, settings,
             micro_dict=dictionary.MicroDictionary.load(Path(args.micro_dict)),
-            his_df=his,
-            his_dict=dictionary.HospitalDictionary.load(Path(args.his_dict)) if his is not None else None)
+            his_df=his or None,
+            his_dict=dictionary.HospitalDictionary.load(Path(args.his_dict)) if his else None)
     except dictionary.DictionaryError as e:
         print(f"[!] {e}", file=sys.stderr)
         return 1
@@ -100,7 +116,7 @@ def main() -> int:
     if args.check:
         return 0
 
-    has_origin = his is not None or std["admit_datetime"].notna().any()
+    has_origin = bool(his) or std["admit_datetime"].notna().any()
     scopes = [("ALL", "All specimen & ward", dict(origins=["CAI", "HAI"]))]
     if args.split and has_origin:
         scopes += [("CAI", "All specimen & ward - CAI", dict(origins=["CAI"])),

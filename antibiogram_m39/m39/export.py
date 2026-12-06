@@ -283,6 +283,7 @@ def to_publish_workbook(sections, classes_path: Path = CLASSES_PATH,
 
 
 CHECK_SHEETS = [
+    ("files", "ไฟล์ที่อ่าน (หลายไฟล์ = รวมกัน) — โฟลเดอร์ย่อยใน data/ = ชื่อโรงพยาบาล"),
     ("steps", "จำนวนแถวหลังแต่ละขั้น"),
     ("warnings", "แจ้งเตือน: พบเชื้อที่ต้องตรวจสอบ (ตั้งได้ที่ reference/organism_alerts.csv)"),
     ("variables", "คอลัมน์ไฟล์แลป: พบ/ไม่พบ ตาม sheet variables"),

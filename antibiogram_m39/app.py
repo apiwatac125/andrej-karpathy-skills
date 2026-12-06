@@ -1,4 +1,5 @@
-"""หน้าเว็บในเครื่อง (Streamlit): อ่านไฟล์ใน data/ -> เลือก specimen / ward / โรงพยาบาลในสังกัด
+"""หน้าเว็บในเครื่อง (Streamlit): อ่านไฟล์ใน data/ (หลายไฟล์ / โฟลเดอร์ละโรงพยาบาลได้)
+-> เลือก specimen / ward / โรงพยาบาลในสังกัด
 -> output/antibiogram.xlsx (sheet รวมตามที่เลือก + แยก sheet ละค่า).
 
 เปิด: ดับเบิลคลิก run_antibiogram_app.bat (หรือ python -m streamlit run app.py)
@@ -29,19 +30,22 @@ def _stamp(path: Path | None):
 def _prepare(micro, his, micro_dict, his_dict, settings_file):
     """อ่าน + แปลงด้วย dictionary (cache ตาม path และเวลาแก้ไฟล์ — แก้ไฟล์แล้วอ่านใหม่เอง)."""
     settings = load_settings(Path(settings_file[0]))
-    micro_df = runner.read(Path(micro[0]), settings)
-    his_df = runner.read(Path(his[0]), settings) if his else None
-    std, ab_cols, steps, log = pipeline.prepare(
-        micro_df, settings,
+    his_src = runner.sources([Path(p) for p, _ in his], settings)
+    return pipeline.prepare(
+        runner.sources([Path(p) for p, _ in micro], settings), settings,
         micro_dict=dictionary.MicroDictionary.load(Path(micro_dict[0])),
-        his_df=his_df,
-        his_dict=dictionary.HospitalDictionary.load(Path(his_dict[0])) if his_df is not None else None)
-    return std, ab_cols, steps, log
+        his_df=his_src or None,
+        his_dict=dictionary.HospitalDictionary.load(Path(his_dict[0])) if his_src else None)
 
 
 def _facts(rows: list[tuple[str, str]]) -> str:
     items = "".join(f"<dt>{escape(k)}</dt><dd>{escape(v)}</dd>" for k, v in rows)
     return f'<dl class="facts">{items}</dl>'
+
+
+def _file_list(files: pd.DataFrame, kind: str) -> str:
+    """บรรทัดละไฟล์ พร้อมจำนวนแถว (ไฟล์ในโฟลเดอร์ย่อยแสดงชื่อโฟลเดอร์ = โรงพยาบาลนำหน้า)."""
+    return "\n".join(f"{r.file} ({r.n_rows:,} แถว)" for r in files[files["data"] == kind].itertuples())
 
 
 def _band(value) -> str:
@@ -64,17 +68,18 @@ st.set_page_config(page_title="Antibiogram (CLSI M39)", layout="wide")
 st.html(f"<style>{(STATIC / 'app.css').read_text(encoding='utf-8')}</style>")
 st.title("Antibiogram (CLSI M39)")
 
-micro_path = runner.find_data("microbiology_data")
-his_path = runner.find_data("hospital_admission_data")
-if micro_path is None:
+micro_paths = runner.find_data("microbiology_data")
+his_paths = runner.find_data("hospital_admission_data")
+if not micro_paths:
     st.error("ไม่พบไฟล์แลป — วางไฟล์ไว้ที่ data/microbiology_data.xlsx (หรือ .xls / .csv / .dbf) "
              "แล้วรีเฟรชหน้านี้")
-    st.caption("ไฟล์ admission (hospital_admission_data.xlsx / .xls / .csv) ไม่บังคับ "
-               "ใช้แยก CAI/HAI ถ้ามี")
+    st.caption("หลายไฟล์ได้: microbiology_data_1.xlsx, microbiology_data_2.xlsx ... "
+               "หรือแยกโฟลเดอร์ละโรงพยาบาล data/<ชื่อโรงพยาบาล>/ · "
+               "ไฟล์ admission (hospital_admission_data.*) ไม่บังคับ ใช้แยก CAI/HAI ถ้ามี")
     st.stop()
 
 # ไฟล์ทุกไฟล์ที่ใช้คำนวณ (path + เวลาแก้): แก้ไฟล์ใด = อ่านใหม่ และผลที่สร้างไว้ต้องสร้างใหม่
-files = (_stamp(micro_path), _stamp(his_path), _stamp(dictionary.MICRO_PATH),
+files = (tuple(map(_stamp, micro_paths)), tuple(map(_stamp, his_paths)), _stamp(dictionary.MICRO_PATH),
          _stamp(dictionary.HOSPITAL_PATH), _stamp(SETTINGS_PATH))
 try:
     std, ab_cols, steps, log = _prepare(*files)
@@ -90,8 +95,8 @@ min_iso = int(settings.get("reporting", {}).get("min_isolates", 30))
 # ── 1. ข้อมูลที่อ่านได้ ─────────────────────────────────────────────────────
 st.subheader("1. ข้อมูลในโฟลเดอร์ data")
 st.html(_facts([
-    ("ไฟล์แลป", f"{micro_path.name} ({steps['input']:,} แถว)"),
-    ("ไฟล์ admission", his_path.name if his_path else "ไม่มี (hospital_admission_data.*)"),
+    ("ไฟล์แลป", _file_list(log["files"], "แลป")),
+    ("ไฟล์ admission", _file_list(log["files"], "admission") or "ไม่มี (hospital_admission_data.*)"),
     ("ใช้วิเคราะห์ได้", f"{len(std):,} แถว"),
     ("ยา", f"{len(ab_cols)} ตัว"),
     ("ช่วงวันที่", pipeline.date_range_str(std) or "-"),
@@ -132,7 +137,7 @@ for col, field in zip(st.columns(3), selection.FIELDS):
 st.caption("ตัวเลขในวงเล็บคือจำนวนแถวก่อนตัด isolate ซ้ำ "
            "เลือกตั้งแต่ 2 ค่าในหัวข้อใด จะได้ sheet แยกค่าละ 1 sheet ต่อจาก sheet รวม")
 
-has_origin = his_path is not None or bool(std["admit_datetime"].notna().any())
+has_origin = bool(his_paths) or bool(std["admit_datetime"].notna().any())
 split_origin = has_origin and st.checkbox("เพิ่ม sheet CAI / HAI ของขอบเขตที่เลือก", value=True)
 plan = selection.plan(chosen, split_origin)
 

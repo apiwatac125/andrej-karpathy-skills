@@ -9,12 +9,34 @@
 
 ## ใช้งาน (แบบ AMASS)
 1. วางไฟล์ใน `data/` : `microbiology_data.xlsx` (จำเป็น) และ `hospital_admission_data.xlsx` (ถ้ามี, ใช้แยก CAI/HAI)
-   รองรับ `.xlsx/.xls/.csv/.dbf`
+   รองรับ `.xlsx/.xls/.csv/.dbf` · หลายไฟล์ / หลายโรงพยาบาลได้ (หัวข้อ "หลายไฟล์" ด้านล่าง)
 2. ดับเบิลคลิก **`run_antibiogram_app.bat`** — เปิดหน้าเว็บในเครื่อง (ดูหัวข้อถัดไป)
    หรือ `run_antibiogram.bat` (ไม่มีหน้าจอ: ทุก specimen + CAI/HAI + แยกราย specimen)
 3. เปิดผลใน `output/`
    - `antibiogram.xlsx` — ตาราง %S รูปแบบ publish (sheet ALL / CAI / HAI / ราย specimen) + MDR + Details
    - `dictionary_check.xlsx` — log ตรวจ dictionary (คล้าย logfile ของ AMASS)
+
+### หลายไฟล์: หลายช่วงเวลา / หลายโรงพยาบาล
+ทุกไฟล์ที่ชื่อขึ้นต้นด้วย `microbiology_data` / `hospital_admission_data` ถูกอ่านแล้วรวมกัน
+(แปลงชื่อคอลัมน์ทีละไฟล์ — แต่ละไฟล์ตั้งชื่อคอลัมน์ต่างกันได้ ถ้าใส่ทุกชื่อไว้ใน dictionary)
+```
+data/                                  data/
+├── microbiology_data_Q1.xlsx          ├── รพ.A/                     ← โฟลเดอร์ละ 1 โรงพยาบาล
+├── microbiology_data_Q2.xlsx          │   ├── microbiology_data_2567.xlsx
+├── microbiology_data_Q3.xlsx          │   ├── microbiology_data_2568.xlsx
+└── hospital_admission_data.xls        │   └── hospital_admission_data.xls
+   (ก) โรงพยาบาลเดียว หลายช่วงเวลา       └── รพ.B/
+                                           ├── microbiology_data.dbf
+                                           └── hospital_admission_data.csv
+                                          (ข) หลายโรงพยาบาล (+ หลายช่วงเวลาในโฟลเดอร์ได้)
+```
+- ชื่อโฟลเดอร์ = ชื่อโรงพยาบาล เมื่อแถวนั้นไม่มีชื่อโรงพยาบาล (ไม่ได้ map `affiliated_hospital` หรือช่องว่าง)
+  ไฟล์แลปกับไฟล์ admission ในโฟลเดอร์เดียวกันจึงจับคู่ด้วย HN + โรงพยาบาลเอง (HN ซ้ำข้ามโรงพยาบาลไม่ชนกัน)
+- ทุกโฟลเดอร์ย่อยใน `data/` (ลึก 1 ชั้น) ถือเป็น 1 โรงพยาบาล — ไฟล์เก่า/สำรองให้ย้ายออกจาก `data/`
+- ช่วงเวลาซ้อนกัน (แถวเดียวกันอยู่ 2 ไฟล์) ไม่ทำให้นับ isolate เกิน: isolate ซ้ำถูกตัดตาม HN + เชื้อ + โรงพยาบาล
+- ไฟล์ที่ขาดคอลัมน์จำเป็น: ข้อความ error ขึ้นต้นด้วยชื่อไฟล์ · `dictionary_check.xlsx` มี sheet `files`
+  และคอลัมน์ `file` ใน sheet คอลัมน์ต่าง ๆ บอกว่าไฟล์ไหนพบคอลัมน์อะไร
+- dictionary ชุดเดียวใช้กับทุกไฟล์ — ถ้า 2 โรงพยาบาลใช้โค้ดเดียวกันแต่หมายถึงเชื้อต่างกัน ต้องแก้ค่าในไฟล์ก่อน
 
 ### หน้าเว็บ: เลือก specimen / ward / โรงพยาบาลในสังกัด
 หน้าเว็บอ่านไฟล์ใน `data/` ก่อน แล้วสร้างตัวเลือกจากค่าที่พบจริง (หลังแปลงด้วย dictionary) พร้อมจำนวนแถว
@@ -38,6 +60,7 @@ python run_antibiogram.py --check                      # ตรวจ dictionary
 python run_antibiogram.py --split --by ward            # CAI/HAI + แยกตามกลุ่ม ward
 python run_antibiogram.py --micro ATB2025.xlsx --his QR1020.xls --paired --as-of 2025-12-31
                                                        # ตารางคู่ รายปี + rolling 12 เดือน + Δ
+python run_antibiogram.py --micro ATB_H1.xlsx ATB_H2.xlsx   # หลายไฟล์ (รวมกัน)
 ```
 
 ## Dictionary (โฟลเดอร์ `dictionaries/`)
@@ -114,7 +137,7 @@ antibiogram_m39/
 ├── settings.yaml               # กติกาการวิเคราะห์ (M39)
 ├── dictionaries/               # ★ ผู้ใช้แก้ที่นี่ (Excel แบบ AMASS)
 ├── reference/                  # ตารางของโปรแกรม: ยา+class, intrinsic R, taxonomy, CoNS
-├── data/                       # ข้อมูลดิบ (ไม่ commit)
+├── data/                       # ข้อมูลดิบ (ไม่ commit) — หลายไฟล์ / โฟลเดอร์ละโรงพยาบาลได้
 ├── m39/                        # โค้ด (clone จาก antibiogram/ab)
 │   ├── dictionary.py           # ★ อ่าน/ใช้ dictionary + เก็บค่าที่ map ไม่ได้
 │   ├── loader.py               # อ่านไฟล์ + แปลงวันที่
