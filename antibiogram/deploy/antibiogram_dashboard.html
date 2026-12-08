@@ -187,8 +187,14 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;font-size:.8rem}
         <button class="pill" data-mode="annual" aria-pressed="false" type="button">รายปี</button>
         <button class="pill" data-mode="roll" aria-pressed="false" type="button">12 เดือนล่าสุด</button>
       </div>
-      <span class="lab" style="margin-left:6px">กลุ่ม</span>
-      <select class="sel" id="stratumSel" aria-label="กลุ่ม"></select>
+      <span class="lab" style="margin-left:6px">สิ่งส่งตรวจ</span>
+      <select class="sel" id="stratumSel" aria-label="สิ่งส่งตรวจ"></select>
+      <span class="lab" id="originLab" style="margin-left:6px;display:none">แหล่งติดเชื้อ</span>
+      <div class="pills" id="originPills" style="display:none">
+        <button class="pill" data-origin="All" aria-pressed="true" type="button">ทั้งหมด</button>
+        <button class="pill" data-origin="CAI" aria-pressed="false" type="button" title="Community-acquired">CAI</button>
+        <button class="pill" data-origin="HAI" aria-pressed="false" type="button" title="Hospital-acquired">HAI</button>
+      </div>
       <span class="lab" style="margin-left:6px">ปี (รายปี)</span>
       <select class="sel" id="yearSel" aria-label="ปีรายปี"></select>
       <input class="inp2" id="orgSearch" placeholder="🔍 ค้นหาเชื้อ…" aria-label="ค้นหาเชื้อ">
@@ -267,7 +273,21 @@ function drugSeq(d){ var i=DRUG_SEQ.indexOf(d); return i<0?999:i; }
 function drugLabel(d){ var m=drugMeta(d); return m?m.name:d; }
 
 var DATA = null;    // {strata:[...], byStratum:{st:{years:[],roll:'',orgs:[],drugs:[],cells:{org:{drug:{annual,roll}}},N:{org:{annual,roll}}}}}
-var mode = 'both', stratum = null, annualYear = null;
+var mode = 'both', stratum = null, annualYear = null, specimen = 'All', origin = 'All';
+// stratum ในชีตเก็บแบบ "<specimen>" / "<specimen> · <origin>" และ "CAI"/"HAI" = ทุก specimen × origin นั้น
+function specOf(st){ if(st==='CAI'||st==='HAI') return 'All'; var i=st.indexOf(' · '); return i<0?st:st.slice(0,i); }
+function origOf(st){ if(st==='CAI'||st==='HAI') return st; var i=st.indexOf(' · '); return i<0?'All':st.slice(i+3); }
+function stratKey(sp,og){ return og==='All'?sp:(sp==='All'?og:sp+' · '+og); }
+function originsFor(sp){ var set={All:1}; DATA.strata.forEach(function(st){ if(specOf(st)===sp){ var o=origOf(st); if(o!=='All') set[o]=1; } }); return set; }
+function updateOriginAvail(){
+  var av=originsFor(specimen);
+  if(!av[origin]) origin='All';
+  document.querySelectorAll('#originPills .pill').forEach(function(p){
+    var ok=!!av[p.dataset.origin];
+    p.disabled=!ok; p.style.opacity=ok?'':'.35'; p.style.cursor=ok?'':'not-allowed';
+    p.setAttribute('aria-pressed', p.dataset.origin===origin);
+  });
+}
 var orgQuery = '', sortMode = 'freq', onlyReportable = true;
 
 // default ช่องรายปี = ปีล่าสุดที่ "จบแล้ว" (น้อยกว่าปีปัจจุบัน) ไม่ใช่ปีที่ยังเดินอยู่
@@ -278,6 +298,7 @@ function defaultAnnualYear(S){
 }
 function fillYearSel(S){
   var sel = document.getElementById('yearSel');
+  if(!S){ sel.innerHTML=''; return; }
   sel.innerHTML = S.years.slice().reverse().map(function(y){
     return '<option value="'+y+'">'+(Number(y)+543)+' ('+y+')</option>';
   }).join('');
@@ -451,7 +472,11 @@ function panel(S, which, orgs){
     '<div class="tscroll">'+tableHTML(S, field, orgs)+'</div></div>';
 }
 function render(){
-  var S = DATA.byStratum[stratum]; if(!S) return;
+  stratum = stratKey(specimen, origin);
+  var S = DATA.byStratum[stratum];
+  if(!S){ var e=document.getElementById('panels'); e.className='panels';
+    e.innerHTML='<div class="msg">ไม่มีข้อมูลกลุ่ม '+specimen+(origin!=='All'?' · '+origin:'')+'</div>';
+    var c0=document.getElementById('count'); if(c0) c0.textContent=''; return; }
   var orgs = visibleOrgs(S);
   var el=document.getElementById('panels');
   el.className='panels'+(mode==='both'?' both':'');
@@ -463,10 +488,16 @@ function render(){
 }
 
 function initUI(){
+  var tmp=[]; DATA.strata.forEach(function(st){ var s=specOf(st); if(tmp.indexOf(s)<0) tmp.push(s); });
+  var specs=['All'].concat(tmp.filter(function(s){return s!=='All';}).sort());
   var sel=document.getElementById('stratumSel');
-  sel.innerHTML = DATA.strata.map(function(s){ return '<option>'+s+'</option>'; }).join('');
-  stratum = DATA.strata[0];
-  fillYearSel(DATA.byStratum[stratum]);
+  sel.innerHTML = specs.map(function(s){ return '<option>'+s+'</option>'; }).join('');
+  specimen = specs[0]; origin='All';
+  var anyOrigin = DATA.strata.some(function(st){ return origOf(st)!=='All'; });
+  document.getElementById('originPills').style.display = anyOrigin?'inline-flex':'none';
+  document.getElementById('originLab').style.display = anyOrigin?'inline':'none';
+  updateOriginAvail();
+  fillYearSel(DATA.byStratum[stratKey(specimen,origin)]);
   document.getElementById('ctrls').style.display='flex';
   document.getElementById('legend').style.display='flex';
   document.getElementById('notes').style.display='block';
@@ -482,7 +513,8 @@ document.getElementById('modePills').addEventListener('click', function(e){
   document.querySelectorAll('#modePills .pill').forEach(function(p){ p.setAttribute('aria-pressed', p===b); });
   render();
 });
-document.getElementById('stratumSel').addEventListener('change', function(e){ stratum=e.target.value; fillYearSel(DATA.byStratum[stratum]); render(); });
+document.getElementById('stratumSel').addEventListener('change', function(e){ specimen=e.target.value; updateOriginAvail(); fillYearSel(DATA.byStratum[stratKey(specimen,origin)]); render(); });
+document.getElementById('originPills').addEventListener('click', function(e){ var b=e.target.closest('.pill'); if(!b||b.disabled) return; origin=b.dataset.origin; document.querySelectorAll('#originPills .pill').forEach(function(p){ p.setAttribute('aria-pressed', p===b); }); fillYearSel(DATA.byStratum[stratKey(specimen,origin)]); render(); });
 document.getElementById('yearSel').addEventListener('change', function(e){ annualYear=e.target.value; render(); });
 document.getElementById('orgSearch').addEventListener('input', function(e){ orgQuery=e.target.value; render(); });
 document.getElementById('sortSel').addEventListener('change', function(e){ sortMode=e.target.value; render(); });

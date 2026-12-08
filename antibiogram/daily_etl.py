@@ -111,18 +111,25 @@ def build_summary(std: pd.DataFrame, ab_cols: list[str], conditions: dict,
     กรองข้อมูลต่อกลุ่มก่อน แล้ววนเฉพาะปีที่กลุ่มนั้น "มีข้อมูลจริง" และ rolling เฉพาะเมื่อ
     หน้าต่างย้อนหลังไม่ว่าง — เลี่ยงการเรียก finalize บน subset ว่าง (ซึ่งทำให้ engine พัง).
     """
-    # (ชนิดกลุ่ม, ชื่อกลุ่ม, subset ที่กรองแล้ว)
-    strata = [("all", "All", std)]
+    # (ชนิดกลุ่ม, ชื่อ stratum ที่แสดง, specimen สำหรับ scope suppress, subset ที่กรองแล้ว)
+    specimens = []
     if by_specimen and "specimen" in std.columns:
-        for sp in sorted(x for x in std["specimen"].dropna().unique() if str(x).strip()):
-            strata.append(("specimen", str(sp), std[std["specimen"] == sp]))
-    if by_origin and "infection_origin" in std.columns:
-        present = set(std["infection_origin"].dropna().unique())
-        # แยก CAI/HAI เฉพาะเมื่อมี "ทั้งคู่" จริง (ต้องมี qr1020 เข้ามา join admission)
-        # ถ้าไม่มี qr1020 ตัวจำแนกจะตีเป็นค่า default ค่าเดียวหมด -> ไม่ใช่การแยกจริง จึงไม่โชว์
-        if {"CAI", "HAI"} <= present:
-            for o in ("CAI", "HAI"):
-                strata.append(("origin", o, std[std["infection_origin"] == o]))
+        specimens = sorted(str(x) for x in std["specimen"].dropna().unique() if str(x).strip())
+    has_origin = (by_origin and "infection_origin" in std.columns
+                  and {"CAI", "HAI"} <= set(std["infection_origin"].dropna().unique()))
+
+    strata = [("all", "All", None, std)]
+    for sp in specimens:
+        strata.append(("specimen", sp, sp, std[std["specimen"] == sp]))
+    # แยก CAI/HAI เฉพาะเมื่อมี "ทั้งคู่" จริง (ต้องมี qr1020 เข้ามา join admission)
+    if has_origin:
+        for o in ("CAI", "HAI"):
+            # ทุก specimen รวมกัน × origin (ชื่อเดิม "CAI"/"HAI" เพื่อความเข้ากันได้)
+            strata.append(("origin", o, None, std[std["infection_origin"] == o]))
+            # แต่ละ specimen × origin -> ชื่อ "<specimen> · <origin>" (dashboard มี selector แยก)
+            for sp in specimens:
+                sub_so = std[(std["specimen"] == sp) & (std["infection_origin"] == o)]
+                strata.append(("specimen", f"{sp} · {o}", sp, sub_so))
 
     # หน้าต่าง rolling เดียวกันทุกกลุ่ม (จบที่วันล่าสุดของข้อมูลทั้งหมด) — ถ้าคิดจากวันล่าสุดของแต่ละกลุ่ม
     # กลุ่มที่ไม่มีเชื้อมานานจะได้ "12 เดือนล่าสุด" ที่จริงเป็นข้อมูลเก่า (เช่นจบ 2025-03-14)
@@ -130,12 +137,12 @@ def build_summary(std: pd.DataFrame, ab_cols: list[str], conditions: dict,
     g_start = g_end - pd.DateOffset(months=rolling_months) if g_end is not None else None
 
     rows: list[dict] = []
-    for st_type, st_name, sub in strata:
+    for st_type, st_name, spec_scope, sub in strata:
         if sub.empty:
             continue
-        # กลุ่ม specimen: ส่งขอบเขตให้ finalize เพื่อแสดงคู่ที่รายงานเฉพาะ specimen นั้น (เช่น amikacin ของ
-        # P. aeruginosa ในกลุ่ม Urine — config/report_suppress.csv คอลัมน์ only_report_in_specimen)
-        kw = {"specimens": [st_name]} if st_type == "specimen" else {}
+        # ส่งขอบเขต specimen ให้ finalize เพื่อแสดงคู่ที่รายงานเฉพาะ specimen นั้น (เช่น amikacin ของ
+        # P. aeruginosa / nitrofurantoin ในกลุ่ม Urine — report_suppress.csv คอลัมน์ only_report_in_specimen)
+        kw = {"specimens": [spec_scope]} if spec_scope else {}
         dt = pd.to_datetime(sub["collect_datetime"], errors="coerce")
         sub_years = sorted({int(y) for y in dt.dropna().dt.year.unique()})
         for y in sub_years:   # ปีที่กลุ่มนี้มีข้อมูล -> หน้าต่างรายปีไม่ว่างแน่นอน
