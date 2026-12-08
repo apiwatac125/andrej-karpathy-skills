@@ -9,7 +9,8 @@
         antibiotics : ชื่อคอลัมน์ผลยา -> ชื่อยามาตรฐาน
         organisms   : ค่าชื่อ/โค้ดเชื้อ -> ชื่อเชื้อมาตรฐาน (no_growth / exclude = ตัดทิ้ง)
         specimens   : ค่าสิ่งส่งตรวจ -> กลุ่ม specimen
-        wards       : ค่า ward -> กลุ่ม ward
+        wards       : จัดกลุ่ม ward (ไม่แปลงค่า — รายงานตาม ward ในไฟล์ได้เลย): A = ชื่อกลุ่ม/ประเภท
+                      ที่ตั้งเอง, B = ward ในไฟล์ — ward หนึ่งอยู่ได้หลายกลุ่ม (เช่น ICU และ อายุรกรรม)
         sir_values  : ค่าผลยา -> S / I / R / NT
     dictionary_for_hospital_admission_data.xlsx
         variables   : hospital_number, date_of_admission, admission_number, date_of_discharge,
@@ -122,7 +123,11 @@ class MicroDictionary:
         self.antibiotics = antibiotics      # [(program_drug, local_col)]
         self.organisms = _value_map(organisms)
         self.specimens = _value_map(specimens)
-        self.wards = _value_map(wards)
+        self.ward_groups: dict[str, list[str]] = {}    # key(ward ในไฟล์) -> [กลุ่ม] (หลายกลุ่มได้)
+        for group, ward in wards:
+            groups = self.ward_groups.setdefault(key(ward), [])
+            if group not in groups:
+                groups.append(group)
         self.results = _value_map(results)
         bad = sorted({v for v in self.results.values() if v not in RESULT_VALUES})
         if bad:
@@ -181,22 +186,22 @@ class MicroDictionary:
 
     # ── ขั้นที่ 2: ค่า ─────────────────────────────────────────────────────
     def apply_values(self, std: pd.DataFrame, ab_cols: list[str]):
-        """แปลงค่าเชื้อ/specimen/ward/ผลยา ตาม dictionary.
+        """แปลงค่าเชื้อ/specimen/ผลยา ตาม dictionary.
 
-        - เชื้อ/specimen/ward ที่ไม่มีใน dictionary -> คงค่าดิบไว้ (ค่าดิบทุกแถวอยู่ใน <field>_raw)
+        - เชื้อ/specimen ที่ไม่มีใน dictionary -> คงค่าดิบไว้ (ค่าดิบทุกแถวอยู่ใน <field>_raw)
+        - ward / โรงพยาบาลในสังกัด -> ใช้ค่าในไฟล์ (ตัดช่องว่างซ้ำ/หัวท้าย); กลุ่ม ward ดู ward_table()
         - ผลยา -> "S" / "I" / "R" หรือว่าง (NT, ว่าง, ค่าที่ไม่รู้จัก) — คืนตารางค่าที่ไม่รู้จักด้วย
         """
         out = std.copy()
-        for field, vmap in (("organism", self.organisms), ("specimen", self.specimens),
-                            ("ward", self.wards)):
+        for field, vmap in (("organism", self.organisms), ("specimen", self.specimens)):
             raw = out[field].astype(object).map(lambda v: None if _blank(v) else str(v).strip())
             mapped = raw.map(lambda v: None if v is None else vmap.get(key(v)))
             out[f"{field}_raw"] = raw
             out[f"{field}_matched"] = mapped.notna()
             out[field] = mapped.where(mapped.notna(), raw)
-        # โรงพยาบาลในสังกัด: ไม่มี sheet แปลงค่า — ใช้ค่าในไฟล์ (ตัดช่องว่างซ้ำ/หัวท้าย)
-        if "hospital" in out.columns:
-            out["hospital"] = out["hospital"].map(lambda v: None if _blank(v) else " ".join(str(v).split()))
+        for field in ("ward", "hospital"):
+            if field in out.columns:
+                out[field] = out[field].map(lambda v: None if _blank(v) else " ".join(str(v).split()))
 
         unknown = []
         for drug in ab_cols:
@@ -207,6 +212,12 @@ class MicroDictionary:
                 unknown.append({"antibiotic": drug, "value": v, "n_rows": int(n)})
             out[drug] = mapped.where(mapped.isin(["S", "I", "R"]), None)
         return out, pd.DataFrame(unknown, columns=["antibiotic", "value", "n_rows"])
+
+    def ward_table(self, std: pd.DataFrame) -> pd.DataFrame:
+        """ward ที่พบในข้อมูล x กลุ่มจาก sheet wards: 1 แถวต่อ (กลุ่ม, ward) — ward ที่ยังไม่มีกลุ่ม = กลุ่มว่าง."""
+        vc = std["ward"].dropna().value_counts()
+        rows = [(g, w, int(n)) for w, n in vc.items() for g in self.ward_groups.get(key(w), [None])]
+        return pd.DataFrame(rows, columns=["ward_group", "ward", "n_rows"])
 
 
 class HospitalDictionary:

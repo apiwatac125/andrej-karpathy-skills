@@ -291,7 +291,7 @@ CHECK_SHEETS = [
     ("antibiotics", "ยาใน dictionary กับคอลัมน์ที่พบในไฟล์ ('-' = ไม่มีในไฟล์)"),
     ("unmatched_organisms", "ค่าเชื้อที่ยังไม่มีใน sheet organisms (ใช้ค่าดิบไปก่อน)"),
     ("unmatched_specimens", "ค่าสิ่งส่งตรวจที่ยังไม่มีใน sheet specimens (ใช้ค่าดิบไปก่อน)"),
-    ("unmatched_wards", "ค่า ward ที่ยังไม่มีใน sheet wards (ใช้ค่าดิบไปก่อน)"),
+    ("ward_groups", "ward ที่พบในข้อมูล + กลุ่มจาก sheet wards (กลุ่มว่าง = ยังไม่ได้จัดกลุ่ม — รายงานตาม ward ได้อยู่แล้ว)"),
     ("unmatched_results", "ค่าผลยาที่ยังไม่มีใน sheet sir_values (ไม่นับ = ถือว่าไม่ได้ทดสอบ)"),
     ("corrections", "ผลรายตัวที่แก้ตามกติกา CLSI ก่อนคำนวณ (iMLSB -> clindamycin R, MRS -> beta-lactam R)"),
     ("excluded_organisms", "ค่าเชื้อที่ตั้งเป็น exclude ใน sheet organisms (เชื้อรา/ยังระบุไม่ได้) — ตัดออก"),

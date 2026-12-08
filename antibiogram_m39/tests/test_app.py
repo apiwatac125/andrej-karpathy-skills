@@ -49,6 +49,8 @@ def test_select_and_build(workdir):
     # ตัวเลือกมาจากข้อมูลในไฟล์
     assert at.multiselect(key="pick_specimen").options == ["Blood (86)", "Urine (35)"]
     assert at.multiselect(key="pick_hospital").options == ["รพ.B (81)", "รพ.A (40)"]
+    assert at.multiselect(key="pick_ward_group").options == ["ICU (66)", "Medicine (55)"]
+    assert at.multiselect(key="pick_ward").options == ["MICU (66)", "Med 1 (55)"]
 
     at.text_input[0].input("โรงพยาบาลทดสอบ")
     at.multiselect(key="pick_specimen").select("Blood")
@@ -113,3 +115,15 @@ def test_hospital_folders(workdir):
     assert at.multiselect(key="pick_hospital").options == ["รพ.A (121)", "รพ.B (121)"]
     facts = at.get("html")[0].proto.body
     assert "รพ.A/microbiology_data.csv (132 แถว)" in facts and "รพ.B/microbiology_data.csv" in facts
+
+
+def test_wards_without_groups(workdir):
+    """sheet wards ยังว่าง: เลือก ward ได้เลย ส่วนกลุ่ม ward ปิดไว้พร้อมบอกว่าจัดกลุ่มที่ไหน."""
+    syn.write_dictionary(dictionary.MICRO_PATH, dict(HOSP_DICT, wards=[]))
+    syn.micro_data().to_csv(workdir / "data" / "microbiology_data.csv", index=False)
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    assert not at.exception
+    assert at.multiselect(key="pick_ward").options == ["MICU (66)", "Med 1 (55)"]
+    assert at.multiselect(key="none_ward_group").disabled
+    assert any("sheet wards" in c.value for c in at.caption)
+    assert not any("ward" in w.value for w in at.warning)     # ward ไม่มีกลุ่ม ไม่ใช่ข้อผิดพลาด

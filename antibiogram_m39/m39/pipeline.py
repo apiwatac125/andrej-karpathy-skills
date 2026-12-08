@@ -1,6 +1,6 @@
 """Pipeline หลักของโปรแกรม.
 
-ลำดับ: dictionary (ชื่อคอลัมน์) -> กรอง gram-stain -> dictionary (ค่าเชื้อ/specimen/ward/ผลยา) ->
+ลำดับ: dictionary (ชื่อคอลัมน์) -> กรอง gram-stain -> dictionary (ค่าเชื้อ/specimen/ผลยา) ->
 ตัด no_growth / exclude / surveillance / ไม่มี AST -> แจ้งเตือนเชื้อ -> รวมกลุ่ม (CoNS) ->
 join HIS (CAI/HAI) ->
 filter -> dedup -> rollup -> antibiogram.
@@ -146,7 +146,7 @@ def prepare(
     # ค่าที่ยังไม่มีใน dictionary (นับจากแถวที่ใช้วิเคราะห์จริง)
     log["unmatched_organisms"] = dictionary.unmatched_values(std, "organism")
     log["unmatched_specimens"] = dictionary.unmatched_values(std, "specimen")
-    log["unmatched_wards"] = dictionary.unmatched_values(std, "ward")
+    log["ward_groups"] = micro_dict.ward_table(std)
     log["unmatched_results"] = bad_results
     # แก้ผลรายตัวตาม CLSI (iMLSB -> clindamycin R, MRS -> beta-lactam R) แล้วค่อยเตือน
     std, log["corrections"] = corrections.apply(std, ab_cols)

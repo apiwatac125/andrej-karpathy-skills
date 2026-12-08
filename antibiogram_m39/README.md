@@ -38,10 +38,10 @@ data/                                  data/
   และคอลัมน์ `file` ใน sheet คอลัมน์ต่าง ๆ บอกว่าไฟล์ไหนพบคอลัมน์อะไร
 - dictionary ชุดเดียวใช้กับทุกไฟล์ — ถ้า 2 โรงพยาบาลใช้โค้ดเดียวกันแต่หมายถึงเชื้อต่างกัน ต้องแก้ค่าในไฟล์ก่อน
 
-### หน้าเว็บ: เลือก specimen / ward / โรงพยาบาลในสังกัด
+### หน้าเว็บ: เลือก specimen / กลุ่ม ward / ward / โรงพยาบาลในสังกัด
 หน้าเว็บอ่านไฟล์ใน `data/` ก่อน แล้วสร้างตัวเลือกจากค่าที่พบจริง (หลังแปลงด้วย dictionary) พร้อมจำนวนแถว
 - **ชื่อโรงพยาบาล** — แสดงที่หัวตารางทุก sheet (`<ชื่อ> — Percentage of susceptible bacteria`)
-- **สิ่งส่งตรวจ / ward / โรงพยาบาลในสังกัด** — ไม่เลือก = ใช้ทุกค่า
+- **สิ่งส่งตรวจ / กลุ่ม ward / ward / โรงพยาบาลในสังกัด** — ไม่เลือก = ใช้ทุกค่า (ดู [ward และกลุ่ม ward](#ward-และกลุ่ม-ward))
 - ผล `output/antibiogram.xlsx`: sheet **Selected** (รวมตามที่เลือก) → CAI / HAI (ถ้ามีวัน admit) →
   **sheet ละค่า** ของหัวข้อที่เลือกไว้ ≥ 2 ค่า (เช่น เลือก Blood + Urine ได้ sheet Blood, Urine;
   แต่ละ sheet ยังกรองตามหัวข้ออื่นที่เลือกไว้) → MDR → Details
@@ -55,9 +55,25 @@ data/                                  data/
   ฟอนต์ IBM Plex Sans Thai Looped (ไทยแบบมีหัว อ่านง่าย + อังกฤษในฟอนต์เดียว, สัญญาอนุญาต OFL) อยู่ใน `static/fonts/` เสิร์ฟจากเครื่องเอง
   ไม่โหลดจากอินเทอร์เน็ต · ตารางตัวอย่างหลังสร้างไฟล์ใช้สีแบนด์ %S เดียวกับไฟล์ publish
 
+### ward และกลุ่ม ward
+- **ward** = ชื่อ ward ในไฟล์ตรง ๆ: ใส่ชื่อคอลัมน์ที่ sheet `variables` แถว `ward` แล้วเลือก/แยก sheet ตาม ward ได้ทันที
+- **กลุ่ม ward** (ไม่บังคับ) จัดทีหลังได้ที่ sheet `wards`: คอลัมน์ A = ชื่อกลุ่มหรือประเภทที่ตั้งเอง,
+  B = ชื่อ ward ในไฟล์ — ward หนึ่งอยู่ได้หลายกลุ่ม (เพิ่มแถว) จึงจัดได้ทั้งแผนกและประเภทในชีตเดียว
+
+  | A (กลุ่ม/ประเภท) | B (ward ในไฟล์) |
+  |---|---|
+  | ICU | MICU |
+  | Non-ICU | Med 1 |
+  | อายุรกรรม | MICU |
+  | อายุรกรรม | Med 1 |
+
+- เลือกกลุ่ม = ทุก ward ในกลุ่มนั้น · เลือกทั้งกลุ่มและ ward = เฉพาะ ward ที่อยู่ในกลุ่มที่เลือก
+- ตรวจการจัดกลุ่มที่ `dictionary_check.xlsx` sheet `ward_groups` (กลุ่มว่าง = ward ที่ยังไม่ได้จัดกลุ่ม)
+
 ```bash
 python run_antibiogram.py --check                      # ตรวจ dictionary อย่างเดียว
-python run_antibiogram.py --split --by ward            # CAI/HAI + แยกตามกลุ่ม ward
+python run_antibiogram.py --split --by ward            # CAI/HAI + แยก sheet ละ ward (ชื่อในไฟล์)
+python run_antibiogram.py --by ward_group              # แยก sheet ละกลุ่ม ward (sheet wards)
 python run_antibiogram.py --micro ATB2025.xlsx --his QR1020.xls --paired --as-of 2025-12-31
                                                        # ตารางคู่ รายปี + rolling 12 เดือน + Δ
 python run_antibiogram.py --micro ATB_H1.xlsx ATB_H2.xlsx   # หลายไฟล์ (รวมกัน)
@@ -65,6 +81,7 @@ python run_antibiogram.py --micro ATB_H1.xlsx ATB_H2.xlsx   # หลายไฟ
 
 ## Dictionary (โฟลเดอร์ `dictionaries/`)
 ทุก sheet: **คอลัมน์ A (เทา) = ชื่อที่โปรแกรมใช้ ห้ามแก้** · **คอลัมน์ B (เหลือง) = ชื่อในไฟล์ของคุณ**
+(ยกเว้น sheet `wards`: คอลัมน์ A = ชื่อกลุ่มที่ตั้งเอง)
 - ค่าเดียวมีหลายชื่อในไฟล์ -> เพิ่มแถว (คอลัมน์ A ซ้ำค่าเดิม)
 - คอลัมน์ B ว่าง = ไม่มีในข้อมูล · จับคู่ไม่สนตัวพิมพ์เล็ก-ใหญ่/ช่องว่างซ้ำ
 
@@ -76,7 +93,7 @@ python run_antibiogram.py --micro ATB_H1.xlsx ATB_H2.xlsx   # หลายไฟ
 | `antibiotics` | คอลัมน์ผลยา | `Meropenem` ← `MEM` |
 | `organisms` | ค่าชื่อ/โค้ดเชื้อ | `Klebsiella pneumoniae` ← `KLBP1M`; `no_growth` ← `No growth` (ตัดทิ้ง); `exclude` ← `CNDALB` (เชื้อรา/ยังระบุไม่ได้ — ตัดทิ้ง) |
 | `specimens` | ค่าสิ่งส่งตรวจ -> กลุ่ม | `Blood` ← `Hemoculture-Blood`; `Surveillance (screening)` ← `Rectal swab` (ตัดทิ้ง) |
-| `wards` | ค่า ward -> กลุ่ม | `ICU` ← (ยังว่าง — กรอกเมื่อได้ข้อมูล) |
+| `wards` | จัดกลุ่ม ward (ไม่แปลงค่า, ไม่บังคับ) — ward หนึ่งอยู่ได้หลายกลุ่ม | `ICU` ← `MICU`, `อายุรกรรม` ← `MICU` |
 | `sir_values` | ค่าผลยา -> S / I / R / NT | `R` ← `N` (MLAB), `S` ← `$` |
 
 ตัวแปรที่จำเป็น: `hospital_number`, `specimen_collection_date`, `organismname`
@@ -90,7 +107,8 @@ python run_antibiogram.py --micro ATB_H1.xlsx ATB_H2.xlsx   # หลายไฟ
 2. ถ้าขาดคอลัมน์จำเป็น โปรแกรมจะบอกว่าตัวไหน -> แก้ sheet `variables`
 3. เปิด `output/dictionary_check.xlsx`:
    `unused_columns` (คอลัมน์ผลยาที่ยังไม่ map) -> เพิ่มใน `antibiotics` ·
-   `unmatched_organisms/specimens/wards/results` -> เพิ่มแถวใน sheet ที่ตรงกัน
+   `unmatched_organisms/specimens/results` -> เพิ่มแถวใน sheet ที่ตรงกัน ·
+   `ward_groups` -> ward ที่ยังไม่มีกลุ่ม (ไม่บังคับ — รายงานตาม ward ได้อยู่แล้ว)
 4. รันซ้ำจนรายการ unmatched ว่าง (หรือเหลือแต่ที่ตั้งใจไม่ map) แล้วรันจริง
 5. ดู sheet `warnings` (พิมพ์บนหน้าจอด้วย) — เชื้อที่ต้องตรวจสอบ เช่น S. argenteus, Ery R / Clinda S
    · `corrections` — จำนวน isolate ที่ผลถูกแก้ (iMLSB, MRS)
@@ -151,7 +169,7 @@ antibiogram_m39/
 ## ต่างจาก `../antibiogram/` อย่างไร
 - **ใช้ dictionary แบบ AMASS แทน** `column_profiles.json` / `mlab_profile.json` / `organisms.csv` / `antibiotics.csv` / `specimens.csv` / ค่า S/I/R ใน `conditions.yaml`
 - คอลัมน์ผลยาเปลี่ยนเป็นชื่อมาตรฐานตั้งแต่ต้น (ยาเดียวมีหลายคอลัมน์ได้ — ใช้ค่าแรกที่ไม่ว่าง)
-- หน้าเว็บเลือกขอบเขตอย่างเดียว (specimen / ward / โรงพยาบาลในสังกัด) — ไม่มี daily ETL / dashboard / rolling ในหน้าเว็บ
+- หน้าเว็บเลือกขอบเขตอย่างเดียว (specimen / กลุ่ม ward / ward / โรงพยาบาลในสังกัด) — ไม่มี daily ETL / dashboard / rolling ในหน้าเว็บ
 - เพิ่ม: ตัด surveillance, `no_growth`, รองรับวันที่ พ.ศ., log ค่าที่ map ไม่ได้, ยาที่ไม่อยู่ใน reference ไม่หาย (ไปอยู่ class "Other")
 - แก้: กรอง Gram stain ด้วยตัวอักษร `.`/ช่องว่าง ใช้กับ **โค้ดเชื้อ** เท่านั้น
   (ตัวเดิม fallback ไปใช้กับชื่อเชื้อเมื่อไม่มีโค้ด -> ตัดทุกเชื้อที่ชื่อมีช่องว่าง) · %S ปัดครึ่งขึ้น (เดิม `round()` ปัดครึ่งเข้าหาเลขคู่)

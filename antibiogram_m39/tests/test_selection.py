@@ -33,20 +33,23 @@ def prepare(micro: pd.DataFrame, sheets: dict = HOSP_DICT):
     md = dictionary.MicroDictionary.load(syn.write_dictionary(tmp / "m.xlsx", sheets))
     settings = load_settings()
     std, ab_cols, steps, log = pipeline.prepare(micro, settings, md)
-    return settings, std, ab_cols, steps
+    return settings, std, ab_cols, steps, log
 
 
 def test_options_from_data():
-    _, std, _, _ = prepare(with_hospitals(syn.micro_data()))
-    opts = selection.options(std)
+    _, std, _, _, log = prepare(with_hospitals(syn.micro_data()))
+    opts = selection.options(std, log["ward_groups"])
     spec = dict(zip(opts["specimen"]["value"], opts["specimen"]["n_rows"]))
     assert spec == {"Blood": 86, "Urine": 35}        # rectal swab / no growth ถูกตัดแล้ว
-    assert set(opts["ward"]["value"]) == {"ICU", "Medicine"}
+    # ward = ค่าในไฟล์ตรง ๆ (ไม่ต้องจัดกลุ่มก่อน) · กลุ่ม ward มาจาก sheet wards
+    assert dict(zip(opts["ward"]["value"], opts["ward"]["n_rows"])) == {"MICU": 66, "Med 1": 55}
+    assert dict(zip(opts["ward_group"]["value"], opts["ward_group"]["n_rows"])) == {"ICU": 66, "Medicine": 55}
+    assert "ward_group" not in selection.options(std)          # ไม่มีตารางกลุ่ม = ไม่มีตัวเลือกกลุ่ม
     hosp = dict(zip(opts["hospital"]["value"], opts["hospital"]["n_rows"]))
     assert hosp == {"รพ.A": 40, "รพ.B": 81}
 
     # ไม่ได้ map คอลัมน์โรงพยาบาล -> ไม่มีตัวเลือกโรงพยาบาล
-    _, std2, _, _ = prepare(syn.micro_data(), syn.MICRO_DICT)
+    _, std2, _, _, _ = prepare(syn.micro_data(), syn.MICRO_DICT)
     assert "hospital" not in selection.options(std2)
 
 
@@ -56,13 +59,13 @@ def test_same_hn_at_two_hospitals_counts_twice():
              "Sample": "H/C", "Location": "MICU", "MEM (Meropenem)": "Sen", "Hosp": h}
             for h in ("A", "B") for i in range(30)]
     df = pd.DataFrame(rows)
-    settings, std, ab_cols, steps = prepare(df)
+    settings, std, ab_cols, steps, _ = prepare(df)
     res = pipeline.finalize(std, ab_cols, settings, steps=steps)
     assert res.totals["Escherichia coli"] == 60
     res_a = pipeline.finalize(std, ab_cols, settings, steps=steps, hospitals=["A"])
     assert res_a.totals["Escherichia coli"] == 30
 
-    settings, std, ab_cols, steps = prepare(df.drop(columns="Hosp"), syn.MICRO_DICT)
+    settings, std, ab_cols, steps, _ = prepare(df.drop(columns="Hosp"), syn.MICRO_DICT)
     assert pipeline.finalize(std, ab_cols, settings, steps=steps).totals["Escherichia coli"] == 30
 
 
@@ -86,15 +89,42 @@ def test_plan():
     assert p[3][2]["specimens"] == ["Blood"] and p[3][2]["wards"] == ["ICU"]
 
 
+def test_ward_in_several_groups():
+    """ward หนึ่งอยู่ได้หลายกลุ่ม (ประเภท ICU + แผนกอายุรกรรม) · ward ที่ยังไม่มีกลุ่มก็ยังเลือกเป็น ward ได้."""
+    sheets = dict(HOSP_DICT, wards=[("ICU", "MICU"), ("อายุรกรรม", " micu"), ("อายุรกรรม", "Med 1")])
+    settings, std, ab_cols, steps, log = prepare(with_hospitals(syn.micro_data()), sheets)
+    groups = log["ward_groups"]
+    assert sorted(groups[["ward_group", "ward"]].values.tolist()) == [
+        ["ICU", "MICU"], ["อายุรกรรม", "MICU"], ["อายุรกรรม", "Med 1"]]
+    assert selection.ward_members(groups) == {"อายุรกรรม": ["MICU", "Med 1"], "ICU": ["MICU"]}
+
+    p = selection.plan({"ward_group": ["ICU", "อายุรกรรม"]}, ward_groups=groups)
+    assert [(name, kw["wards"]) for name, _, kw in p] == [
+        ("Selected", ["MICU", "Med 1"]), ("ICU", ["MICU"]), ("อายุรกรรม", ["MICU", "Med 1"])]
+    # เลือกทั้งกลุ่มและ ward = เฉพาะ ward ที่อยู่ในกลุ่มที่เลือก
+    assert selection.plan({"ward_group": ["อายุรกรรม"], "ward": ["Med 1"]}, ward_groups=groups)[0][2]["wards"] == ["Med 1"]
+    assert selection.plan({"ward_group": ["ICU"], "ward": ["Med 1"]}, ward_groups=groups)[0][2]["wards"] == []
+    res = selection.build_sections(std, ab_cols, settings, {"ward_group": ["อายุรกรรม"]}, steps=steps,
+                                   ward_groups=groups)
+    assert res[0][1].steps["after_filter"] == len(std)       # อายุรกรรม = MICU + Med 1 = ทุกแถว
+
+    # กรอกกลุ่มให้ MICU อย่างเดียว -> Med 1 ไม่มีกลุ่ม แต่ยังเป็นตัวเลือก ward
+    _, std, _, _, log = prepare(with_hospitals(syn.micro_data()), dict(HOSP_DICT, wards=[("ICU", "MICU")]))
+    assert log["ward_groups"].set_index("ward")["ward_group"].isna().to_dict() == {"MICU": False, "Med 1": True}
+    opts = selection.options(std, log["ward_groups"])
+    assert list(opts["ward_group"]["value"]) == ["ICU"] and set(opts["ward"]["value"]) == {"MICU", "Med 1"}
+
+
 def test_workbook_from_selection():
-    settings, std, ab_cols, steps = prepare(with_hospitals(syn.micro_data()))
-    chosen = {"specimen": ["Blood", "Urine"], "ward": ["ICU"], "hospital": ["รพ.A", "รพ.B"]}
-    sections = selection.build_sections(std, ab_cols, settings, chosen, steps=steps)
+    settings, std, ab_cols, steps, log = prepare(with_hospitals(syn.micro_data()))
+    chosen = {"specimen": ["Blood", "Urine"], "ward_group": ["ICU"], "hospital": ["รพ.A", "รพ.B"]}
+    sections = selection.build_sections(std, ab_cols, settings, chosen, steps=steps,
+                                        ward_groups=log["ward_groups"])
     wb = load_workbook(io.BytesIO(export.to_publish_workbook(sections, title="รพ.ทดสอบ — %S")))
     assert wb.sheetnames == ["Selected", "Blood", "Urine", "รพ.A", "รพ.B", "MDR", "Details"]
     ws = wb["Selected"]
     assert ws["B1"].value == "รพ.ทดสอบ — %S"
-    assert ws["B3"].value == "Specimen: Blood, Urine · Ward: ICU · Hospital: รพ.A, รพ.B"
+    assert ws["B3"].value == "Specimen: Blood, Urine · Ward group: ICU · Hospital: รพ.A, รพ.B"
 
     res = dict((name, r) for name, r, _ in sections)
     # ICU: E. coli 40 ราย (20 รายแรกของ รพ.A + isolate ซ้ำจาก MICU ของอีก 20 ราย ซึ่งเป็นตัวแรก

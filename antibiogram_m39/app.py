@@ -1,5 +1,5 @@
 """หน้าเว็บในเครื่อง (Streamlit): อ่านไฟล์ใน data/ (หลายไฟล์ / โฟลเดอร์ละโรงพยาบาลได้)
--> เลือก specimen / ward / โรงพยาบาลในสังกัด
+-> เลือก specimen / กลุ่ม ward / ward / โรงพยาบาลในสังกัด
 -> output/antibiogram.xlsx (sheet รวมตามที่เลือก + แยก sheet ละค่า).
 
 เปิด: ดับเบิลคลิก run_antibiogram_app.bat (หรือ python -m streamlit run app.py)
@@ -102,8 +102,7 @@ st.html(_facts([
     ("ช่วงวันที่", pipeline.date_range_str(std) or "-"),
 ]))
 
-unmatched = {"เชื้อ": "unmatched_organisms", "สิ่งส่งตรวจ": "unmatched_specimens",
-             "ward": "unmatched_wards", "ผลยา": "unmatched_results"}
+unmatched = {"เชื้อ": "unmatched_organisms", "สิ่งส่งตรวจ": "unmatched_specimens", "ผลยา": "unmatched_results"}
 missing = [f"{label} {len(log[k])} ค่า" for label, k in unmatched.items() if len(log[k])]
 if missing:
     st.warning("ค่าที่ยังไม่มีใน dictionary: " + ", ".join(missing)
@@ -117,17 +116,23 @@ st.download_button("ดาวน์โหลด dictionary_check.xlsx", export.t
 st.subheader("2. เลือกขอบเขตรายงาน")
 hospital_name = st.text_input("ชื่อโรงพยาบาล (แสดงที่หัวตารางทุก sheet)").strip()
 
-opts = selection.options(std)
-headers = {"specimen": "สิ่งส่งตรวจ (specimen)", "ward": "หอผู้ป่วย (ward)",
+opts = selection.options(std, log["ward_groups"])
+headers = {"specimen": "สิ่งส่งตรวจ (specimen)", "ward_group": "กลุ่ม ward", "ward": "หอผู้ป่วย (ward)",
            "hospital": "โรงพยาบาลในสังกัด"}
-variable_of = {"specimen": "specimen_type", "ward": "ward", "hospital": "affiliated_hospital"}
+variable_of = {"specimen": "specimen_type", "ward_group": "ward", "ward": "ward",
+               "hospital": "affiliated_hospital"}
 chosen = {}
-for col, field in zip(st.columns(3), selection.FIELDS):
+# 2 แถว x 2 ช่อง: ช่องกว้างพอให้เลือกหลาย ward (4 ช่องในแถวเดียวแคบจนตัวที่เลือกล้นช่อง)
+cells = [(col, field) for row in (("specimen", "hospital"), ("ward_group", "ward"))
+         for col, field in zip(st.columns(2), row)]
+for col, field in cells:
     with col:
         if field not in opts:
+            grouping = field == "ward_group" and "ward" in opts   # มี ward แต่ยังไม่ได้จัดกลุ่ม
             st.multiselect(headers[field], [], disabled=True, key=f"none_{field}",
-                           placeholder="ไม่มีข้อมูลนี้ในไฟล์")
-            st.caption(f"ใส่ชื่อคอลัมน์ในไฟล์ที่ dictionary sheet variables แถว {variable_of[field]}")
+                           placeholder="ยังไม่ได้จัดกลุ่ม" if grouping else "ไม่มีข้อมูลนี้ในไฟล์")
+            st.caption("จัดกลุ่มที่ dictionary sheet wards: A = ชื่อกลุ่ม, B = ward ในไฟล์" if grouping else
+                       f"ใส่ชื่อคอลัมน์ในไฟล์ที่ dictionary sheet variables แถว {variable_of[field]}")
             continue
         counts = dict(zip(opts[field]["value"], opts[field]["n_rows"]))
         chosen[field] = st.multiselect(
@@ -139,7 +144,7 @@ st.caption("ตัวเลขในวงเล็บคือจำนวน�
 
 has_origin = bool(his_paths) or bool(std["admit_datetime"].notna().any())
 split_origin = has_origin and st.checkbox("เพิ่ม sheet CAI / HAI ของขอบเขตที่เลือก", value=True)
-plan = selection.plan(chosen, split_origin)
+plan = selection.plan(chosen, split_origin, log["ward_groups"])
 
 # ── 3. สร้างไฟล์ ───────────────────────────────────────────────────────────
 st.subheader("3. สร้างไฟล์ผล")
@@ -151,7 +156,8 @@ current = bool(built and built[0] == signature)
 # ปุ่มหลัก (สีเต็ม) มีทีละปุ่ม: ก่อนสร้าง = สร้าง, หลังสร้าง = ดาวน์โหลด
 if st.button("สร้าง antibiogram", key="build", type="secondary" if current else "primary"):
     with st.spinner("กำลังคำนวณ..."):
-        sections = selection.build_sections(std, ab_cols, settings, chosen, split_origin, steps)
+        sections = selection.build_sections(std, ab_cols, settings, chosen, split_origin, steps,
+                                            log["ward_groups"])
         title = "Percentage of susceptible bacteria"
         data = export.to_publish_workbook(sections, title=f"{hospital_name} — {title}"
                                           if hospital_name else title)

@@ -44,7 +44,9 @@ def test_shipped_dictionary_maps_mlab_layout():
     assert list(std["specimen"]) == ["Blood", "Urine", "Blood"]  # "urine" ตัวพิมพ์เล็กก็จับได้
     assert list(std["Meropenem"]) == ["S", "R", "R"]            # MLAB "N" -> R; CoNS OX=R -> MRS -> R
     assert "IGNORED_COL" in set(log["unused_columns"]["column"])
-    assert set(log["unmatched_wards"]["value"]) == {"ICU-MED", "OPD"}   # sheet wards ยังว่าง
+    # sheet wards ยังว่าง: ward ในไฟล์ใช้ได้เลย ยังไม่มีกลุ่ม
+    assert dict(zip(log["ward_groups"]["ward"], log["ward_groups"]["n_rows"])) == {"OPD": 2, "ICU-MED": 1}
+    assert log["ward_groups"]["ward_group"].isna().all()
     assert set(hd.apply_columns(pd.DataFrame({"HN": ["1"], "วันที่ลงทะเบียน": ["01/02/2025"],
                                               "AN": ["A1"], "วันที่จำหน่าย": [""]}))[0].columns) \
         == {"hn", "admit_datetime", "an", "discharge_datetime"}

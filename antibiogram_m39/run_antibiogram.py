@@ -12,6 +12,8 @@
   python run_antibiogram.py --check                 # ตรวจ dictionary อย่างเดียว
   python run_antibiogram.py                         # ออก output/antibiogram.xlsx
   python run_antibiogram.py --split --by specimen   # + CAI/HAI + แยกตามกลุ่มสิ่งส่งตรวจ
+  python run_antibiogram.py --by ward                # แยก sheet ละ ward (ชื่อ ward ในไฟล์)
+  python run_antibiogram.py --by ward_group          # แยก sheet ละกลุ่ม ward (dictionary sheet wards)
   python run_antibiogram.py --micro ATB2025.xlsx --his QR1020.xls --paired --as-of 2025-12-31
   python run_antibiogram.py --micro ATB_H1.xlsx ATB_H2.xlsx       # หลายไฟล์
 
@@ -27,7 +29,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from m39 import dictionary, export, loader, pipeline
+from m39 import dictionary, export, loader, pipeline, selection
 from m39.settings import load_settings
 
 HERE = Path(__file__).resolve().parent
@@ -68,7 +70,8 @@ def main() -> int:
     ap.add_argument("--out", default=str(HERE / "output"))
     ap.add_argument("--check", action="store_true", help="ตรวจ dictionary อย่างเดียว ไม่คำนวณ")
     ap.add_argument("--split", action="store_true", help="เพิ่ม sheet CAI / HAI")
-    ap.add_argument("--by", choices=["specimen", "ward"], help="เพิ่ม sheet แยกตามกลุ่ม specimen หรือ ward")
+    ap.add_argument("--by", choices=["specimen", "ward", "ward_group"],
+                    help="เพิ่ม sheet แยกตามกลุ่ม specimen, ward (ค่าในไฟล์) หรือกลุ่ม ward (sheet wards)")
     ap.add_argument("--paired", action="store_true",
                     help="ออกตารางคู่ รายปี + rolling (ย้อนหลัง N เดือน) + แผ่นเทียบ Δ")
     ap.add_argument("--rolling-months", type=int, default=12)
@@ -106,7 +109,7 @@ def main() -> int:
     check_path.write_bytes(export.to_check_excel(log))
     print(f"ขั้นตอน: {steps}")
     print(f"ยาที่พบ {len(ab_cols)} ตัว: {', '.join(ab_cols)}")
-    for name in ("unmatched_organisms", "unmatched_specimens", "unmatched_wards", "unmatched_results"):
+    for name in ("unmatched_organisms", "unmatched_specimens", "unmatched_results"):
         n = len(log[name])
         if n:
             print(f"  ⚠ {name}: {n} ค่ายังไม่มีใน dictionary")
@@ -121,7 +124,13 @@ def main() -> int:
     if args.split and has_origin:
         scopes += [("CAI", "All specimen & ward - CAI", dict(origins=["CAI"])),
                    ("HAI", "All specimen & ward - HAI", dict(origins=["HAI"]))]
-    if args.by:
+    if args.by == "ward_group":
+        groups = selection.ward_members(log["ward_groups"])
+        if not groups:
+            print("  ⚠ ยังไม่ได้จัดกลุ่ม ward — กรอก dictionary sheet wards (A = ชื่อกลุ่ม, B = ward ในไฟล์)")
+        for group, wards in groups.items():
+            scopes.append((str(group), f"Ward group: {group}", {"wards": wards, "origins": ["CAI", "HAI"]}))
+    elif args.by:
         field = "specimen" if args.by == "specimen" else "ward"
         for value in std[field].dropna().value_counts().index:
             kw = {"specimens" if field == "specimen" else "wards": [value], "origins": ["CAI", "HAI"]}
